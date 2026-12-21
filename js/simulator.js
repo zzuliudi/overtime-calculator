@@ -69,17 +69,16 @@ function updateSimulator() {
   // 获取实际数据（排除计划记录）
   let weekdayMin = 0;
   let weekendMin = 0;
-  let weekdayDeficitMin = 0;
   records.forEach(r => {
     if (r.plan) return;
     const result = calcOvertime(r.date, r.start, r.end, isFlexRecord(r));
-    if (result.minutes > 0) {
-      if (result.isWeekend) weekendMin += result.minutes;
-      else weekdayMin += result.minutes;
+    if (result.isWeekend) {
+      if (result.minutes > 0) weekendMin += result.minutes;
+    } else {
+      weekdayMin += result.minutes;   // 公司口径可能存在负数（弹性/迟到扣减）
     }
-    if (!result.isWeekend) weekdayDeficitMin += companyDeficitMinutes(result);
   });
-  weekdayMin = Math.max(0, weekdayMin - weekdayDeficitMin);
+  weekdayMin = Math.max(0, weekdayMin);
 
   // 当前周末已加班
   document.getElementById('simCurrent').textContent = minToHM(weekendMin).text;

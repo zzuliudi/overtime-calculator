@@ -27,15 +27,12 @@ function renderPlanPanel() {
 
   // 本月已加班（仅平日加班，不含周末与计划记录）
   let doneMin = 0;
-  let deficitMin = 0;
   records.forEach(r => {
     if (r.plan || isOvertimeWeekend(r.date)) return;
     if (!r.date.startsWith(ym + '-')) return;
-    const result = calcOvertime(r.date, r.start, r.end, isFlexRecord(r));
-    doneMin += result.minutes;
-    deficitMin += companyDeficitMinutes(result);
+    doneMin += calcOvertime(r.date, r.start, r.end, isFlexRecord(r)).minutes;
   });
-  doneMin = Math.max(0, doneMin - deficitMin);
+  doneMin = Math.max(0, doneMin);
   document.getElementById('planDone').textContent =
     doneMin === 0 ? '0小时0分钟' : minToHM(doneMin).text;
 

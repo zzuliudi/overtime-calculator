@@ -22,22 +22,18 @@ function renderStats() {
   let weekdayMin = 0;
   let weekendMin = 0;
   let lateTotalMin = 0;
-  let weekdayDeficitMin = 0;
 
   records.forEach(r => {
     if (r.plan) return;  // 计划记录不参与统计
     const result = calcOvertime(r.date, r.start, r.end, isFlexRecord(r));
-    if (result.minutes > 0) {
-      if (result.isWeekend) {
-        weekendMin += result.minutes;
-      } else {
-        weekdayMin += result.minutes;
-      }
+    if (result.isWeekend) {
+      if (result.minutes > 0) weekendMin += result.minutes;
+    } else {
+      weekdayMin += result.minutes;   // 公司口径可能存在负数（弹性/迟到扣减）
     }
-    if (!result.isWeekend) weekdayDeficitMin += companyDeficitMinutes(result);
     lateTotalMin += (result.lateMinutes || 0);
   });
-  weekdayMin = Math.max(0, weekdayMin - weekdayDeficitMin);
+  weekdayMin = Math.max(0, weekdayMin);
 
   // 平日加班
   const wdHM = minToHM(weekdayMin);
@@ -112,8 +108,8 @@ function renderTable() {
     let otHtml = '';
     if (result.minutes > 0) {
       otHtml = `<span class="ot-cell positive">${otHM.text}</span>`;
-    } else if (result.status === 'deduct') {
-      const dHM = minToHM(result.deductMinutes || 0);
+    } else if (result.minutes < 0 || result.status === 'deduct') {
+      const dHM = minToHM(result.minutes < 0 ? -result.minutes : (result.deductMinutes || 0));
       const dShort = dHM.h > 0 ? `${dHM.h}小时${dHM.min}分钟` : `${dHM.min}分钟`;
       otHtml =
         `<span class="ot-cell warn" title="需扣减工时：${dHM.text}">0 <span class="tag tag-warn">需扣减 ${dShort}</span></span>`;
