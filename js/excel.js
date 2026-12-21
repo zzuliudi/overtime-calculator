@@ -2,7 +2,11 @@
 // Excel 导入（支持多月份 → 选择要计算的月份）
 // 优化：只扫描 B/K 两列 + 按月懒解析，单月导入不再为其他月份做深度解析
 // ─────────────────────────────────────
-const XLSX_CDN = 'https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js';
+// 优先使用仓库内置的 SheetJS（离线可用），失败时再回退到 CDN
+const XLSX_SOURCES = [
+  'js/vendor/xlsx.full.min.js',
+  'https://registry.npmmirror.com/xlsx/0.18.5/files/dist/xlsx.full.min.js',
+];
 
 // 预编译正则，避免每行重复创建
 const RE_TODAY = /当天[：:]([^|]+)/;
@@ -21,28 +25,36 @@ let parsedMonthCache = new Map();      // ym -> { records, skipped }，切月份
 let importedAllRecords = [];            // 本地已保存的完整记录（兼容 main.js 的月份切换）
 let importMode = null;                  // 用户选择的导入方式：'single' | 'multi'
 
-// 按需加载 SheetJS：避免页面初始化时阻塞在 CDN 请求上
+// 按需加载 SheetJS：避免页面初始化时阻塞；优先加载本地内置文件，不依赖网络
+function loadXLSXScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = src;
+    script.charset = 'utf-8';
+    script.onload = () => {
+      if (window.XLSX) resolve(window.XLSX);
+      else reject(new Error('Excel 解析库加载异常'));
+    };
+    script.onerror = () => reject(new Error('无法加载：' + src));
+    document.head.appendChild(script);
+  });
+}
+
 function ensureXLSX() {
   if (window.XLSX) return Promise.resolve(window.XLSX);
   if (!xlsxPromise) {
-    xlsxPromise = new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = XLSX_CDN;
-      script.charset = 'utf-8';
-      script.onload = () => {
-        if (window.XLSX) {
-          resolve(window.XLSX);
-        } else {
-          xlsxPromise = null;
-          reject(new Error('Excel 解析库加载异常'));
+    xlsxPromise = (async () => {
+      let lastErr = null;
+      for (const src of XLSX_SOURCES) {
+        try {
+          return await loadXLSXScript(src);
+        } catch (e) {
+          lastErr = e;
         }
-      };
-      script.onerror = () => {
-        xlsxPromise = null;
-        reject(new Error('无法加载 Excel 解析库，请检查网络连接'));
-      };
-      document.head.appendChild(script);
-    });
+      }
+      xlsxPromise = null;
+      throw new Error('Excel 解析库加载失败，请检查 js/vendor/xlsx.full.min.js 是否存在');
+    })();
   }
   return xlsxPromise;
 }

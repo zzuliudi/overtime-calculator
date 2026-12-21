@@ -16,7 +16,7 @@
 
 ## 使用
 
-直接用浏览器打开 `index.html` 即可（支持 `file://` 双击打开）。首次导入 Excel 时需要联网加载 SheetJS（`xlsx.full.min.js` 0.20.1 CDN），其他功能完全离线可用。
+直接用浏览器打开 `index.html` 即可（支持 `file://` 双击打开），所有功能完全离线可用。Excel 解析库 SheetJS（0.18.5）已内置在 `js/vendor/` 中，按需加载，不依赖外部 CDN。
 
 导入的 Excel 格式约定：
 
@@ -55,6 +55,7 @@ js/calendar.js      日历渲染
 js/plan.js          月目标面板
 js/simulator.js     周末加班计划模拟器
 js/excel.js         Excel 导入与月份选择
+js/vendor/xlsx.full.min.js  SheetJS（本地内置）
 js/countdown.js     倒计时抽屉
 js/main.js          初始化
 ```
