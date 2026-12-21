@@ -1,0 +1,436 @@
+/* ============================================================
+   🎄 圣诞主题皮肤 · Christmas Theme
+   在 styles.css 之后加载，仅覆盖视觉，不改变任何结构与逻辑
+   ============================================================ */
+
+:root {
+  --bg: #f6efe3;
+  --card-bg: #fffdf8;
+  --primary: #c0202b;          /* 圣诞红 */
+  --primary-light: #fde9e9;
+  --success: #146b3a;          /* 松针绿 */
+  --success-light: #e6f4e8;
+  --warning: #a9760b;          /* 暖金色 */
+  --warning-light: #fff4d2;
+  --danger: #c0202b;
+  --danger-light: #fde6e4;
+  --text: #21352a;
+  --text-secondary: #6f7d70;
+  --border: #e6d9c2;
+  --radius: 14px;
+  --shadow: 0 2px 10px rgba(80, 45, 25, 0.07), 0 1px 2px rgba(80, 45, 25, 0.05);
+  --shadow-lg: 0 8px 22px rgba(80, 45, 25, 0.12), 0 2px 6px rgba(80, 45, 25, 0.06);
+  --xmas-green: #0d4633;
+  --xmas-green-dark: #082e22;
+  --xmas-gold: #d4af37;
+  --xmas-cream: #fffdf8;
+}
+
+* { scrollbar-color: #c9b48a #f6efe3; }
+
+body {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255,255,255,.95) 0 2px, transparent 3px),
+    radial-gradient(circle at 78% 32%, rgba(255,255,255,.8) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 42% 76%, rgba(255,255,255,.8) 0 2px, transparent 3px),
+    radial-gradient(circle at 90% 88%, rgba(255,255,255,.7) 0 1.5px, transparent 2.5px),
+    linear-gradient(160deg, #fbf6ec 0%, #f3f4e9 55%, #eef3e8 100%);
+  background-attachment: fixed;
+  color: var(--text);
+}
+
+/* ── 飘雪层 ─────────────────────────────────────────────── */
+.snow-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  overflow: hidden;
+}
+.snow-layer i {
+  position: absolute;
+  top: -8vh;
+  left: var(--x);
+  font-style: normal;
+  font-size: var(--size, 12px);
+  color: #fff;
+  opacity: 0;
+  text-shadow: 0 0 5px rgba(255,255,255,.9), 0 0 10px rgba(190,215,205,.6);
+  animation: xmas-snowfall var(--d, 14s) linear var(--delay, 0s) infinite;
+  will-change: transform;
+}
+@keyframes xmas-snowfall {
+  0%   { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+  8%   { opacity: .95; }
+  92%  { opacity: .7; }
+  100% { transform: translate3d(45px, 112vh, 0) rotate(330deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snow-layer { display: none; }
+}
+
+/* ── 顶部：松枝绿 + 金边 + 彩灯 ────────────────────────── */
+.app-header {
+  background: linear-gradient(135deg, var(--xmas-green-dark) 0%, var(--xmas-green) 55%, #0a3a2b 100%);
+  border-bottom: 3px solid var(--xmas-gold);
+  box-shadow: 0 4px 18px rgba(8, 46, 34, 0.25);
+  padding: 20px 0 16px;
+  position: sticky;
+  overflow: hidden;
+}
+.app-header::before {
+  /* 彩灯串 */
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 16px;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 14px 7px, #ffd166 3.2px, transparent 4px),
+    radial-gradient(circle at 46px 7px, #ff6b6b 3.2px, transparent 4px),
+    radial-gradient(circle at 78px 7px, #8ce99a 3.2px, transparent 4px),
+    radial-gradient(circle at 110px 7px, #ffffff 3.2px, transparent 4px),
+    radial-gradient(circle at 142px 7px, #ffd166 3.2px, transparent 4px),
+    radial-gradient(circle at 174px 7px, #ff6b6b 3.2px, transparent 4px),
+    linear-gradient(#062319, #062319);
+  background-size: 192px 16px, 192px 16px, 192px 16px, 192px 16px, 192px 16px, 192px 16px, 100% 2px;
+  background-repeat: repeat-x, repeat-x, repeat-x, repeat-x, repeat-x, repeat-x, no-repeat;
+  opacity: .95;
+}
+.app-header .container { position: relative; z-index: 1; }
+
+.app-logo {
+  font-size: 19px;
+  color: #fff8e7;
+  letter-spacing: .5px;
+  text-shadow: 0 2px 6px rgba(0,0,0,.2);
+}
+.app-logo .icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #fff2c4, #e0b93f);
+  color: var(--xmas-green-dark);
+  font-size: 21px;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.25), 0 3px 10px rgba(0,0,0,.25);
+}
+.header-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #d7e6d9;
+}
+.header-greeting {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(212,175,55,.55);
+  color: #ffe6a7;
+  font-weight: 600;
+  letter-spacing: .5px;
+}
+.header-divider { color: rgba(212,175,55,.6); }
+
+/* 糖果条纹丝带 */
+.candy-ribbon {
+  height: 6px;
+  background: repeating-linear-gradient(45deg, #c0202b 0 12px, #fff8e7 12px 24px);
+  box-shadow: 0 2px 6px rgba(80,45,25,.12);
+}
+
+main { padding: 30px 0 60px; }
+
+/* ── 统计卡片 ───────────────────────────────────────────── */
+.stat-card {
+  background: linear-gradient(180deg, #fffdf8, #fff9ef);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--xmas-gold);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  transition: transform .2s, box-shadow .2s;
+}
+.stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.stat-card:nth-child(1) { border-top-color: #c0202b; }
+.stat-card:nth-child(2) { border-top-color: #d4af37; }
+.stat-card:nth-child(3) { border-top-color: #146b3a; }
+.stats-row:nth-of-type(2) .stat-card:nth-child(1) { border-top-color: #7c3aed; }
+.stats-row:nth-of-type(2) .stat-card:nth-child(2) { border-top-color: #146b3a; }
+.stats-row:nth-of-type(2) .stat-card:nth-child(3) { border-top-color: #d4af37; }
+
+.stat-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  font-size: 23px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.6);
+}
+.stat-icon.overtime { background: #fde9e9; }
+.stat-icon.flex      { background: #fff4d2; }
+.stat-icon.weekend   { background: #eee6fa; }
+.stat-icon.late      { background: #fde6e4; }
+.stat-info .stat-label { color: #7b6f57; }
+.stat-info .stat-value { color: #253d2d; font-size: 25px; }
+
+/* ── 面板 ───────────────────────────────────────────────── */
+.panel, .calendar-card, .sim-card, .holiday-marker {
+  background: var(--xmas-cream);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.panel-header {
+  padding: 15px 24px;
+  background: linear-gradient(90deg, #fdf3e3, #fffdf8 70%);
+  border-bottom: 1px dashed var(--border);
+  color: var(--xmas-green);
+  font-size: 15px;
+  letter-spacing: .3px;
+}
+.panel-header::before {
+  width: 5px;
+  height: 20px;
+  background: linear-gradient(180deg, #c0202b 0 50%, #fff8e7 50% 100%);
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(192,32,43,.2);
+}
+.panel-body { padding: 20px 24px; }
+
+/* ── 表单控件 ───────────────────────────────────────────── */
+.form-group input[type="date"],
+.form-group input[type="time"],
+.plan-input-row input[type="number"],
+.sim-row input,
+.marker-form-row input {
+  background: #fffefa;
+  border: 1px solid #dfd2ba;
+  color: var(--text);
+  border-radius: 9px;
+}
+.form-group input:focus,
+.plan-input-row input:focus,
+.sim-row input:focus,
+.marker-form-row input:focus {
+  border-color: var(--xmas-green);
+  box-shadow: 0 0 0 3px rgba(13,70,51,.1);
+}
+.form-group label { color: #7b6f57; }
+.checkbox-group input[type="checkbox"] { accent-color: var(--xmas-green); }
+.checkbox-group span { color: #5c6b5f; }
+
+/* ── 按钮 ───────────────────────────────────────────────── */
+.btn {
+  border-radius: 9px;
+  letter-spacing: .2px;
+  font-family: inherit;
+}
+.btn-primary {
+  background: linear-gradient(180deg, #d63036 0%, #a9151e 100%);
+  color: #fff8e7;
+  border: 1px solid #8e1018;
+  box-shadow: 0 2px 0 #820e16, 0 4px 10px rgba(169,21,30,.18);
+}
+.btn-primary:hover { background: linear-gradient(180deg, #e13a40 0%, #b31a23 100%); transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(1px); box-shadow: 0 1px 0 #820e16; }
+.btn-outline {
+  background: #fffefa;
+  color: var(--xmas-green);
+  border: 1px solid #b8cfbc;
+}
+.btn-outline:hover { background: #eef6ef; border-color: var(--xmas-green); }
+.btn-danger { background: #fffefa; color: #c0202b; border: 1px solid #f0c4c2; }
+.btn-danger:hover { background: #fde9e9; }
+.btn-excel { background: #fffefa; color: #146b3a; border: 1px solid #a8cfb2; }
+.btn-excel:hover { background: #eaf5ec; border-color: #7fb58c; }
+.btn-icon:hover { background: #fde9e9; color: #c0202b; border-color: #f0c4c2; }
+.flex-badge { background: #fff4d2; color: #a9760b; }
+
+.active-month-badge {
+  color: var(--xmas-green);
+  background: #e9f3ea;
+  border: 1px solid #b8cfbc;
+}
+
+.rule-hint {
+  background: #fdf6ea;
+  border: 1px dashed #dccba8;
+  color: #6f6552;
+}
+.rule-hint strong { color: #374f3e; }
+.rule-hint code {
+  background: #f2e8d3;
+  color: #8a5c10;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+.text-muted { color: #8c8a7d; }
+
+/* ── 表格 ───────────────────────────────────────────────── */
+thead th {
+  background: #f5eddd;
+  color: #6b5c40;
+  border-bottom: 2px solid var(--xmas-gold);
+}
+tbody td { border-bottom: 1px solid #efe6d6; }
+tbody tr:hover { background: #fdf7eb; }
+.ot-cell.positive { color: #c0202b; }
+.ot-cell.zero { color: var(--success); }
+.ot-cell.warn { color: #d97706; }
+.tag { border-radius: 6px; }
+.tag-warn { background: #fde9e9; color: #c0202b; }
+.tag-weekend { background: #eee6fa; color: #6b2fa8; }
+.tag-flex { background: #fff4d2; color: #a9760b; }
+.tag-late { background: #fde9e9; color: #c0202b; }
+.tag-early { background: #e6f4e8; color: #146b3a; }
+.tag-plan { background: #fff4d2; color: #a9760b; }
+.weekend-status.satisfied { color: var(--success); }
+.weekend-status.unsatisfied { color: #c0202b; }
+.empty-state .empty-icon { opacity: .75; }
+
+/* ── 本月目标 ───────────────────────────────────────────── */
+.plan-metric {
+  background: #fffaf0;
+  border: 1px solid #e8d9bb;
+  border-radius: 11px;
+}
+.plan-metric .pm-value.gap-ok { color: #a9760b; }
+.plan-metric .pm-value.gap-done { color: var(--success); }
+.plan-metric .pm-value.pm-days { color: var(--xmas-green); }
+.plan-progress { background: #eee5d2; }
+.plan-progress-bar { background: linear-gradient(90deg, #c0202b, #e0a52b); }
+.plan-progress-bar.over { background: linear-gradient(90deg, #146b3a, #63a86c); }
+.plan-tip { color: #7b6f57; }
+.plan-tip b { color: #374f3e; }
+
+/* ── 日历 ───────────────────────────────────────────────── */
+.calendar-header {
+  background: linear-gradient(135deg, var(--xmas-green-dark), var(--xmas-green));
+  border-bottom: 2px solid var(--xmas-gold);
+  padding: 13px 16px;
+}
+.calendar-header .month-label { color: #fff8e7; letter-spacing: 1px; }
+.calendar-nav {
+  background: rgba(255,255,255,.1);
+  color: #ffe6a7;
+  border: 1px solid rgba(212,175,55,.5);
+}
+.calendar-nav:hover { background: rgba(255,255,255,.2); border-color: var(--xmas-gold); }
+.calendar-weekdays { color: #6b5c40; }
+.calendar-weekdays .weekend { color: #c0202b; }
+.calendar-grid { gap: 3px; }
+.calendar-cell { border-radius: 9px; }
+.calendar-cell:hover { background: #fdf3e3; }
+.calendar-cell.today { box-shadow: inset 0 0 0 2px #c0202b; }
+.calendar-cell.weekend { color: #c0202b; }
+.calendar-cell.holiday {
+  background: linear-gradient(135deg, #fff6dc, #ffe6b8);
+  border: 1.5px solid #d4af37;
+}
+.calendar-cell.holiday .day-num { color: #8a5c10; }
+.calendar-cell.holiday .day-badge { background: #d4af37; color: #fff; }
+.calendar-cell.workday-shift {
+  background: linear-gradient(135deg, #e9f3ea, #cbe5d0);
+  border: 1.5px solid #146b3a;
+}
+.calendar-cell.workday-shift .day-num { color: var(--xmas-green-dark); }
+.calendar-cell.workday-shift .day-badge { background: #146b3a; }
+.calendar-cell.manual-holiday {
+  background: linear-gradient(135deg, #fde9e9, #f8cccc);
+  border: 1.5px solid #c0202b;
+}
+.calendar-cell.manual-holiday .day-num { color: #8e1018; }
+.calendar-cell.manual-holiday .day-badge { background: #c0202b; }
+.calendar-cell .day-lunar { color: #948b78; }
+.calendar-cell .day-lunar.lunar-special { color: #c0202b; }
+.calendar-cell .day-ot.positive { color: #c0202b; }
+.calendar-cell .day-ot.zero { color: var(--success); }
+.calendar-cell .day-ot.deduct { color: #d97706; }
+.calendar-cell .day-ot.wkot { color: #6b2fa8; }
+.calendar-tooltip { background: var(--xmas-green-dark); }
+.calendar-tooltip::after { border-top-color: var(--xmas-green-dark); }
+.calendar-legend { background: #fffaf0; border-top: 1px dashed var(--border); color: #7b6f57; }
+.legend-dot.l-ot { background: #c0202b; }
+.legend-dot.l-zero { background: var(--success); }
+.legend-dot.l-warn { background: #d97706; }
+.legend-dot.l-wkot { background: #6b2fa8; }
+.legend-dot.l-plan { background: #d4af37; }
+.legend-dot.l-late { background: #e8590c; }
+.legend-dot.l-holiday { background: #d4af37; }
+.legend-dot.l-workday { background: #146b3a; }
+.legend-dot.l-manual-holiday { background: #c0202b; }
+
+/* ── 周末模拟器 / 假期标记 ───────────────────────────────── */
+.sim-header, .holiday-marker .marker-header {
+  background: linear-gradient(90deg, #fdf3e3, #fffdf8);
+  border-bottom: 1px solid transparent;
+}
+.sim-card.open .sim-header, .holiday-marker.open .marker-header { border-bottom-color: var(--border); }
+.sim-header .sim-title, .holiday-marker .marker-title { color: var(--xmas-green); }
+.sim-body-inner, .holiday-marker .marker-body-inner { border-top: none; }
+.sim-result { background: #fdf6ea; border: 1px solid #ecdfc5; }
+.sim-verdict.ok { background: #e6f4e8; color: var(--success); }
+.sim-verdict.bad { background: #fde9e9; color: #c0202b; }
+.sim-verdict.none { background: #f3efe5; color: #7b6f57; }
+.marker-list-item { background: #fdf8ef; }
+.marker-list-item .ml-label.holiday { color: #c0202b; }
+.marker-list-item .ml-label.workday { color: var(--xmas-green); }
+
+/* ── 月份选择弹窗 ───────────────────────────────────────── */
+.modal-mask { background: rgba(8, 46, 34, .55); backdrop-filter: blur(2px); }
+.modal { border: 1px solid var(--xmas-gold); box-shadow: 0 24px 60px rgba(8,46,34,.35); }
+.modal-header { background: linear-gradient(135deg, var(--xmas-green-dark), var(--xmas-green)); }
+.modal-title { color: #fff8e7; }
+.modal-close { color: #ffe6a7; }
+.modal-close:hover { background: rgba(255,255,255,.15); color: #fff; }
+.month-option:hover {
+  border-color: #c0202b;
+  background: #fde9e9;
+  box-shadow: 0 0 0 3px rgba(192,32,43,.08);
+}
+.month-option .mo-tag { background: #c0202b; }
+.month-option.imported { border-color: #a8cfb2; background: #eaf5ec; }
+.month-option.imported .mo-tag { background: var(--success); }
+.modal-note { background: #fdf6ea; color: #7b6f57; }
+.modal-footer { background: #fffdf8; }
+.mode-option:hover, .mode-option.selected { border-color: #c0202b; background: #fde9e9; box-shadow: 0 0 0 3px rgba(192,32,43,.1); }
+.mode-option .mode-icon { color: #c0202b; }
+
+/* ── 提示条 ─────────────────────────────────────────────── */
+.toast { border-radius: 10px; box-shadow: 0 8px 20px rgba(8,46,34,.2); }
+.toast.success { background: var(--success); }
+.toast.error { background: #c0202b; }
+.toast.warning { background: #a9760b; }
+.toast.info { background: var(--xmas-green); }
+
+/* ── 页脚落款 ───────────────────────────────────────────── */
+.xmas-footer {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px 24px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--xmas-green);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .5px;
+}
+.xmas-footer::before {
+  content: '';
+  width: min(420px, 80%);
+  border-top: 1px dashed var(--xmas-gold);
+  margin-bottom: 16px;
+}
+.xmas-footer-sub { color: #8c8a7d; font-size: 12px; font-weight: 400; }
+
+/* ── 响应式微调 ─────────────────────────────────────────── */
+@media (max-width: 720px) {
+  .header-note { display: none; }
+  .stat-card { padding: 16px; }
+  .panel-body { padding: 16px; }
+}

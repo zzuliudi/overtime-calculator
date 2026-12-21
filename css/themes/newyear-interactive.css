@@ -1,0 +1,361 @@
+/* ============================================================
+   🧧 新年主题 · 互动彩蛋样式
+   由 js/newyear-interactive.js 动态注入，仅 newyear 主题加载。
+   层级约定：福袋/面板 900 < 提示 1000 < 烟花 1200 < 弹窗 2000
+   ============================================================ */
+
+/* ── 左下角悬浮福袋 ── */
+.ny-fab {
+  position: fixed;
+  left: 22px;
+  bottom: 24px;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px 8px 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #c31c26, #8c0d16);
+  border: 2px solid #f0cf72;
+  box-shadow: 0 6px 20px rgba(140, 13, 22, .38), inset 0 0 0 1px rgba(255, 244, 210, .25);
+  cursor: pointer;
+  user-select: none;
+  color: #fff6df;
+  font-family: inherit;
+  animation: ny-fab-float 3.2s ease-in-out infinite;
+  transition: transform .2s, box-shadow .2s;
+}
+.ny-fab:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 10px 26px rgba(140, 13, 22, .45); }
+.ny-fab:focus-visible { outline: 3px solid #f0cf72; outline-offset: 2px; }
+.ny-fab.open { animation: none; transform: translateY(0); }
+.ny-fab-ico { font-size: 22px; line-height: 1; }
+.ny-fab-tag { font-size: 13px; font-weight: 700; letter-spacing: 1px; }
+.ny-fab::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 207, 114, .55);
+  animation: ny-fab-pulse 2.4s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes ny-fab-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes ny-fab-pulse { 0% { transform: scale(.94); opacity: .9; } 100% { transform: scale(1.16); opacity: 0; } }
+
+/* ── 展开面板 ── */
+.ny-panel {
+  position: fixed;
+  left: 22px;
+  bottom: 82px;
+  z-index: 900;
+  width: 320px;
+  max-width: calc(100vw - 44px);
+  background: linear-gradient(180deg, #fffdf6, #fff7e8);
+  border: 2px solid #d9a92e;
+  border-radius: 16px;
+  box-shadow: 0 16px 42px rgba(72, 8, 16, .32);
+  font-family: inherit;
+  color: #35241f;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(14px) scale(.96);
+  transform-origin: left bottom;
+  pointer-events: none;
+  transition: opacity .22s ease, transform .22s ease;
+}
+.ny-panel.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+
+.ny-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 12px 11px 15px;
+  background: linear-gradient(135deg, #480810, #7d1019);
+  color: #fff3d6;
+}
+.ny-panel-title { font-size: 14px; font-weight: 700; letter-spacing: .5px; flex: 1; }
+.ny-panel-close {
+  border: none;
+  background: rgba(255, 255, 255, .12);
+  color: #ffe6a0;
+  width: 26px; height: 26px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: inherit;
+  transition: background .15s;
+}
+.ny-panel-close:hover { background: rgba(255, 255, 255, .24); color: #fff; }
+
+/* 顶部可点击灯笼 */
+.ny-lanterns { display: flex; gap: 4px; }
+.ny-lantern {
+  border: none;
+  background: transparent;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px;
+  transform-origin: top center;
+  filter: drop-shadow(0 0 3px rgba(255, 210, 120, .5));
+  transition: filter .2s;
+}
+.ny-lantern:hover { filter: drop-shadow(0 0 7px rgba(255, 220, 130, .95)) brightness(1.12); }
+.ny-lantern.swing { animation: ny-lan-swing .9s cubic-bezier(.36, .07, .19, .97); }
+@keyframes ny-lan-swing {
+  0% { transform: rotate(0); }
+  20% { transform: rotate(18deg); }
+  40% { transform: rotate(-14deg); }
+  60% { transform: rotate(9deg); }
+  80% { transform: rotate(-5deg); }
+  100% { transform: rotate(0); }
+}
+
+.ny-panel-body { padding: 14px 15px 16px; }
+.ny-tip { font-size: 11px; color: #8a7360; margin-bottom: 12px; }
+.ny-tip b { color: #a4121c; font-size: 13px; }
+
+.ny-actions { display: flex; gap: 8px; margin-bottom: 13px; }
+.ny-act {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  border: 1px solid #e6c66a;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #fffdf8, #fdf2d9);
+  color: #7a2a10;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s, border-color .15s;
+}
+.ny-act span { font-size: 22px; line-height: 1; }
+.ny-act:hover { transform: translateY(-2px); border-color: #a4121c; box-shadow: 0 5px 14px rgba(164, 18, 28, .18); }
+.ny-act:active { transform: translateY(0); }
+.ny-act.pulse { animation: ny-act-pulse .35s ease; }
+@keyframes ny-act-pulse { 0% { transform: scale(1); } 45% { transform: scale(1.08); } 100% { transform: scale(1); } }
+
+/* 抽签结果区 */
+.ny-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 74px;
+  padding: 12px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fff6e0, #fdebd0);
+  border: 1px dashed #d9a92e;
+}
+.ny-result.flip { animation: ny-flip .5s ease; }
+@keyframes ny-flip {
+  0% { transform: rotateY(0); }
+  50% { transform: rotateY(90deg) scale(.96); }
+  100% { transform: rotateY(0); }
+}
+.ny-sign {
+  flex: 0 0 48px;
+  width: 48px; height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #c31c26, #8c0d16);
+  color: #ffe9a8;
+  font-family: 'KaiTi', 'STKaiti', serif;
+  font-size: 28px;
+  box-shadow: inset 0 0 0 2px rgba(240, 207, 114, .6), 0 3px 8px rgba(140, 13, 22, .3);
+}
+.ny-result-text { font-size: 12px; line-height: 1.6; color: #6b584c; }
+.ny-result-text b { color: #a4121c; font-size: 13px; }
+
+/* ── 灯笼飘出的祝福字 ── */
+.ny-bless {
+  position: fixed;
+  z-index: 1300;
+  font-family: 'KaiTi', 'STKaiti', serif;
+  font-size: 26px;
+  color: #c31c26;
+  text-shadow: 0 0 10px rgba(255, 215, 120, .9);
+  pointer-events: none;
+  animation: ny-bless-up 1.2s ease-out forwards;
+}
+@keyframes ny-bless-up {
+  0% { transform: translateY(0) scale(.6) rotate(-8deg); opacity: 0; }
+  25% { opacity: 1; transform: translateY(-14px) scale(1.15) rotate(6deg); }
+  100% { transform: translateY(-80px) scale(1) rotate(0); opacity: 0; }
+}
+
+/* ── 电子鞭炮 ── */
+.ny-cracker-layer { position: fixed; inset: 0; z-index: 1250; pointer-events: none; overflow: hidden; }
+.ny-cracker-layer i {
+  position: absolute;
+  top: -12vh;
+  font-style: normal;
+  font-size: 20px;
+  animation: ny-cracker-fall 2s ease-in forwards;
+}
+@keyframes ny-cracker-fall {
+  0% { transform: translateY(0) rotate(0) scale(.7); opacity: 0; }
+  10% { opacity: 1; transform: translateY(8vh) rotate(40deg) scale(1.1); }
+  60% { opacity: 1; }
+  100% { transform: translateY(112vh) rotate(320deg) scale(.9); opacity: 0; }
+}
+
+/* ── 烟花画布 ── */
+.ny-fw-canvas { position: fixed; inset: 0; z-index: 1200; pointer-events: none; }
+
+/* ── 响应式 ── */
+@media (max-width: 720px) {
+  .ny-fab { left: 12px; bottom: 14px; }
+  .ny-panel { left: 12px; bottom: 70px; width: calc(100vw - 24px); }
+}
+
+/* ── 标签页 ── */
+.ny-panel { width: 344px; }
+.ny-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 9px 12px 0;
+  background: linear-gradient(180deg, #fffdf6, #fff7e8);
+  border-bottom: 1px solid #eedcb6;
+}
+.ny-tab {
+  flex: 1;
+  padding: 8px 6px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #8a7360;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 8px 8px 0 0;
+  transition: color .15s, background .15s;
+}
+.ny-tab:hover { color: #a4121c; background: #fdf2d9; }
+.ny-tab.active { color: #a4121c; border-bottom-color: #a4121c; background: #fdf2d9; }
+
+.ny-view { display: none; }
+.ny-view.active { display: block; }
+.ny-panel-body { max-height: min(64vh, 560px); overflow-y: auto; }
+
+/* ── 小游戏通用 ── */
+.ny-game { padding: 12px; border-radius: 12px; background: #fffdf8; border: 1px solid #ecdcb8; margin-bottom: 11px; }
+.ny-game:last-child { margin-bottom: 0; }
+.ny-game-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; font-size: 13px; font-weight: 700; color: #7a2a10; }
+.ny-game-score { font-size: 10px; font-weight: 500; color: #a8790b; }
+.ny-game-btn {
+  display: block; width: 100%; height: 36px;
+  border: 1px solid #720810; border-radius: 9px;
+  background: linear-gradient(180deg, #c31c26, #8c0d16);
+  color: #fff6df; font-family: inherit; font-size: 12px; font-weight: 700;
+  letter-spacing: .5px; cursor: pointer;
+  box-shadow: 0 2px 0 #6a0710;
+  transition: transform .15s, filter .15s;
+}
+.ny-game-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.ny-game-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #6a0710; }
+.ny-game-btn.ghost { background: #fffefa; color: #a4121c; border-color: #e0c69a; box-shadow: none; height: 32px; font-weight: 600; }
+.ny-game-btn.ghost:hover { background: #fdf2d9; border-color: #a4121c; }
+.ny-game-fb { margin-top: 8px; font-size: 11px; line-height: 1.6; color: #6b584c; }
+.ny-game-fb b { color: #a4121c; }
+
+/* ── 红包雨 ── */
+.ny-rain-layer { position: fixed; inset: 0; z-index: 1250; pointer-events: none; transition: opacity .45s; }
+.ny-rain-layer.fade-out { opacity: 0; }
+.ny-rain-packet {
+  position: absolute; top: -14vh;
+  border: none; background: transparent;
+  font-size: 34px; line-height: 1; cursor: pointer;
+  pointer-events: auto;
+  filter: drop-shadow(0 3px 6px rgba(140, 13, 22, .4));
+  animation: ny-rain-fall 2.4s linear forwards;
+}
+.ny-rain-packet:hover { transform: scale(1.15); filter: drop-shadow(0 0 8px rgba(255, 215, 120, .9)); }
+.ny-rain-packet.opened { animation: ny-packet-open .4s ease forwards; font-size: 30px; }
+.ny-packet-amt {
+  display: inline-block; padding: 4px 8px; border-radius: 7px;
+  background: linear-gradient(135deg, #c31c26, #8c0d16);
+  border: 1px solid #f0cf72; color: #ffe9a8;
+  font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+@keyframes ny-rain-fall { 0% { transform: translateY(0) rotate(-6deg); } 100% { transform: translateY(120vh) rotate(8deg); } }
+@keyframes ny-packet-open { 0% { transform: scale(1); } 50% { transform: scale(1.4); } 100% { transform: scale(1.1); } }
+
+/* ── 福气大转盘 ── */
+.ny-wheel-wrap { position: relative; width: 116px; height: 116px; margin: 2px auto 12px; }
+.ny-wheel {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(#c31c26 0 45deg, #e6c66a 45deg 90deg, #a4121c 90deg 135deg, #f0d98a 135deg 180deg,
+                            #c31c26 180deg 225deg, #e6c66a 225deg 270deg, #a4121c 270deg 315deg, #f0d98a 315deg 360deg);
+  border: 3px solid #fff3d6;
+  box-shadow: 0 0 0 3px #a4121c, 0 6px 16px rgba(140, 13, 22, .3);
+}
+.ny-wheel-emoji {
+  position: absolute; left: 50%; top: 50%;
+  width: 20px; height: 20px; margin: -10px 0 0 -10px;
+  font-size: 15px; line-height: 20px; text-align: center;
+}
+.ny-wheel-pin {
+  position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 8px solid transparent; border-right: 8px solid transparent;
+  border-top: 15px solid #8c0d16;
+  filter: drop-shadow(0 1px 1px rgba(255, 243, 214, .9));
+  z-index: 2;
+}
+
+/* ── 猜灯谜 ── */
+.ny-riddle-q { font-size: 12px; line-height: 1.65; color: #4a3328; background: #fdf6e6; border: 1px dashed #e2cf9d; border-radius: 9px; padding: 9px 10px; margin-bottom: 9px; }
+.ny-riddle-opts { display: flex; flex-direction: column; gap: 6px; }
+.ny-riddle-opt {
+  text-align: left; padding: 7px 11px;
+  border: 1px solid #e6c66a; border-radius: 8px;
+  background: #fffefa; color: #6b584c;
+  font-family: inherit; font-size: 12px; cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.ny-riddle-opt:hover { background: #fdf2d9; border-color: #a4121c; }
+.ny-riddle-opt.correct { background: #e9f3ea; border-color: #3f8f4a; color: #25632d; font-weight: 700; }
+.ny-riddle-opt.wrong { background: #fbe7e7; border-color: #d97272; color: #a4121c; }
+.ny-riddle-opt.right { background: #fff3d1; border-color: #d9a92e; color: #8c5a0a; }
+
+/* ── 氛围：顶部悬挂灯笼（轻摇摆） ── */
+.ny-hang-lanterns { position: absolute; top: -4px; right: 8px; display: flex; gap: 18px; pointer-events: none; z-index: 1; }
+.ny-hang-lanterns span {
+  display: inline-block; font-size: 20px;
+  transform-origin: top center;
+  filter: drop-shadow(0 0 4px rgba(255, 210, 120, .6));
+  animation: ny-hang-swing 3.6s ease-in-out infinite;
+}
+.ny-hang-lanterns span:nth-child(2) { animation-delay: -1.8s; font-size: 17px; }
+@keyframes ny-hang-swing { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+
+/* ── 氛围：稀疏金元宝/星光飘落 ── */
+.ny-ambient-layer { position: fixed; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
+.ny-ambient-layer i {
+  position: absolute; top: -8vh; font-style: normal; font-size: 15px;
+  opacity: 0; animation: ny-amb-fall linear forwards;
+}
+@keyframes ny-amb-fall {
+  0% { transform: translateY(0) rotate(0); opacity: 0; }
+  12% { opacity: .5; }
+  85% { opacity: .4; }
+  100% { transform: translateY(115vh) rotate(200deg); opacity: 0; }
+}
+
+/* ── 无障碍：减少动态效果 ── */
+@media (prefers-reduced-motion: reduce) {
+  .ny-fab, .ny-fab::after { animation: none; }
+  .ny-lantern.swing, .ny-result.flip, .ny-act.pulse,
+  .ny-bless, .ny-cracker-layer i { animation: none; }
+  .ny-panel { transition: none; }
+  .ny-hang-lanterns, .ny-ambient-layer { display: none; }
+  .ny-rain-packet { animation: none; top: 20%; }
+  .ny-rain-packet.opened { animation: none; }
+  .ny-wheel { transition: none !important; }
+}

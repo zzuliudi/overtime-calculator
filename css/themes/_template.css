@@ -1,0 +1,134 @@
+/* ============================================================
+   🌱 新主题模板 · 复制这个文件即可新增主题
+   ------------------------------------------------------------
+   第 1 步：把本文件复制成 css/themes/<你的主题id>.css
+   第 2 步：改下面的 :root 配色和装饰样式
+   第 3 步：在 js/theme-config.js 的 themes 里加一项，例如：
+
+     qingming: {
+       name: '清明', icon: '🌿',
+       greeting: '🌿 清明 · 万物皆洁齐',
+       footer: '🌿 清明时节 · 清朗明净',
+       footerSub: '慎终追远，也别忘了好好生活',
+       css: 'css/themes/qingming.css',
+       decor: 'rain'   // 装饰类型见 js/theme.js 的 DECOR 表
+     }
+
+   第 4 步：如果要给朋友看这个主题，把 id 加进 allowed，
+            或把 active 直接设成它。
+   ============================================================ */
+
+:root {
+  --bg: #f6efe3;
+  --card-bg: #fffdf8;
+  --primary: #c0202b;        /* 主色：按钮、强调 */
+  --primary-light: #fde9e9;
+  --success: #146b3a;        /* 辅色：成功、绿色系 */
+  --success-light: #e6f4e8;
+  --warning: #a9760b;
+  --warning-light: #fff4d2;
+  --danger: #c0202b;
+  --danger-light: #fde6e4;
+  --text: #21352a;
+  --text-secondary: #6f7d70;
+  --border: #e6d9c2;
+  --radius: 14px;
+  --shadow: 0 2px 10px rgba(80,45,25,.07);
+  --shadow-lg: 0 8px 22px rgba(80,45,25,.12);
+  --xmas-green: #0d4633;     /* 页眉/面板标题色（变量名历史遗留） */
+  --xmas-green-dark: #082e22;
+  --xmas-gold: #d4af37;      /* 点缀金/亮色 */
+  --xmas-cream: #fffdf8;     /* 卡片底色 */
+}
+
+/* 页面背景：换成你的节日氛围 */
+body { background: linear-gradient(160deg, #fbf6ec, #eef3e8); background-attachment: fixed; }
+
+/* ── 装饰层 ─────────────────────────────────────────────
+   主题加载器会按 decor 类型生成一个 div：
+     snow    -> .snow-layer    (❄)
+     sparkle -> .sparkle-layer (✦)
+     rain    -> .rain-layer    (💧)
+     leaf    -> .leaf-layer    (🍃)
+   下面给出通用写法，把类名换成你用的那个即可。 */
+.rain-layer {
+  position: fixed; inset: 0; pointer-events: none; z-index: 15; overflow: hidden;
+}
+.rain-layer i {
+  position: absolute; top: -8vh; left: var(--x);
+  font-style: normal; font-size: var(--size, 12px);
+  animation: theme-fall var(--d, 14s) linear var(--delay, 0s) infinite;
+  will-change: transform;
+}
+@keyframes theme-fall {
+  0%   { transform: translate3d(0,-10vh,0); opacity: 0; }
+  10%  { opacity: .8; }
+  100% { transform: translate3d(30px,112vh,0); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .rain-layer { display: none; } }
+
+/* ── 页眉 ───────────────────────────────────────────────
+   .app-header::before 是顶部彩灯/纹样，可换成你的节日元素 */
+.app-header {
+  background: linear-gradient(135deg, var(--xmas-green-dark), var(--xmas-green));
+  border-bottom: 3px solid var(--xmas-gold);
+}
+.app-header::before { /* 在这里画顶部装饰 */ }
+.app-logo .icon { background: linear-gradient(145deg,#fff2c4,#e0b93f); }
+.header-greeting { border-color: var(--xmas-gold); color: #ffe6a7; }
+.candy-ribbon { background: repeating-linear-gradient(45deg, var(--primary) 0 14px, var(--xmas-gold) 14px 28px); }
+
+/* ── 卡片 / 面板 ───────────────────────────────────────── */
+.stat-card {
+  background: linear-gradient(180deg, var(--card-bg), #fff9ef);
+  border: 1px solid var(--border); border-top: 3px solid var(--xmas-gold);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.stat-icon { border-radius: 14px; }
+.panel, .calendar-card, .sim-card, .holiday-marker {
+  background: var(--xmas-cream); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.panel-header {
+  background: linear-gradient(90deg, #fdf3e3, var(--xmas-cream) 70%);
+  border-bottom: 1px dashed var(--border); color: var(--xmas-green);
+}
+.panel-header::before { background: linear-gradient(180deg, var(--primary) 0 50%, var(--xmas-gold) 50%); }
+
+/* ── 表单 / 按钮 ───────────────────────────────────────── */
+.form-group input:focus { border-color: var(--xmas-green); box-shadow: 0 0 0 3px rgba(13,70,51,.1); }
+.btn-primary { background: linear-gradient(180deg, #d63036, #a9151e); color: #fff8e7; border: 1px solid #8e1018; }
+.btn-outline { color: var(--xmas-green); border-color: #b8cfbc; }
+.btn-outline:hover { background: #eef6ef; }
+.btn-danger, .tag-warn, .tag-late { color: var(--danger); }
+.tag-early { color: var(--success); }
+.flex-badge, .tag-flex, .tag-plan { color: var(--warning); }
+
+/* ── 表格 / 日历 / 弹窗 / 提示 ───────────────────────────
+   完整覆盖项可参考 css/themes/christmas.css 或 newyear.css，
+   两个文件是可以直接改色使用的完整示例。 */
+thead th { background: #f5eddd; border-bottom: 2px solid var(--xmas-gold); }
+tbody tr:hover { background: #fdf7eb; }
+.calendar-header { background: var(--xmas-green); }
+.calendar-header .month-label { color: #fff8e7; }
+.calendar-cell.today { box-shadow: inset 0 0 0 2px var(--primary); }
+.calendar-cell .day-ot.positive { color: var(--primary); }
+.modal-header { background: linear-gradient(135deg, var(--xmas-green-dark), var(--xmas-green)); }
+.modal-title { color: #fff8e7; }
+.modal-mask { background: rgba(8,46,34,.55); }
+.mode-option:hover, .mode-option.selected { border-color: var(--primary); background: var(--primary-light); }
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+.toast.warning { background: var(--warning); }
+.toast.info { background: var(--xmas-green); }
+
+/* ── 页脚 ───────────────────────────────────────────────── */
+.xmas-footer { color: var(--xmas-green); }
+.xmas-footer::before { border-top-color: var(--xmas-gold); }
+
+@media (max-width: 720px) {
+  .header-note { display: none; }
+  .stat-card { padding: 16px; }
+  .panel-body { padding: 16px; }
+}

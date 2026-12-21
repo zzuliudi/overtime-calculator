@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎨 智能工时加班计算器</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="alternate icon" href="favicon.ico">
+<meta name="theme-color" content="#4f6ef7">
+<link rel="stylesheet" href="css/styles.css">
+<script src="js/theme-config.js"></script>
+<script src="js/theme.js"></script>
+</head>
+<body>
+
+<!-- 节日装饰层：由主题加载器按当前主题生成（纯视觉，不影响操作） -->
+<div id="theme-decor" aria-hidden="true"></div>
+
+<!-- Hidden file input for Excel import -->
+<input type="file" id="inputExcel" accept=".xlsx,.xls,.csv" onchange="handleExcelImport(event)">
+
+<header class="app-header">
+  <div class="container">
+    <div class="app-logo">
+      <div class="icon" id="themeIcon">🎄</div>
+      <span id="themeTitle">智能工时加班计算器</span>
+    </div>
+    <div class="header-note">
+      <span class="header-greeting" id="themeGreeting">🎅 Merry Christmas · 圣诞加班季</span>
+      <span class="header-divider">✦</span>
+      <span>标准工时 08:30–18:00 | 加班起算 18:30</span>
+    </div>
+  </div>
+</header>
+<div class="candy-ribbon" aria-hidden="true"></div>
+
+<main class="main-layout">
+
+  <!-- ========== 左侧：主内容区 ========== -->
+  <div class="main-left">
+
+  <!-- Stats Row 1: 平日加班 + 弹性次数 + 迟到 -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon overtime">💰</div>
+      <div class="stat-info">
+        <div class="stat-label">平日加班总工时</div>
+        <div class="stat-value" id="totalOvertime">0小时0分钟</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon flex">🔄</div>
+      <div class="stat-info">
+        <div class="stat-label">剩余弹性次数 <span class="flex-badge">/ 8次</span></div>
+        <div class="stat-value" id="remainingFlex">8</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon late">⏰</div>
+      <div class="stat-info">
+        <div class="stat-label">迟到总时长</div>
+        <div class="stat-value" id="totalLate">0小时0分钟</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Row 2: 周末加班 -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon weekend">📅</div>
+      <div class="stat-info">
+        <div class="stat-label">周末可加班工时</div>
+        <div class="stat-value" id="weekendMax">0小时0分钟</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon weekend">🏠</div>
+      <div class="stat-info">
+        <div class="stat-label">周末已加班工时</div>
+        <div class="stat-value" id="weekendDone">0小时0分钟</div>
+      </div>
+    </div>
+    <div class="stat-card" id="weekendStatusCard">
+      <div class="stat-icon weekend">✅</div>
+      <div class="stat-info">
+        <div class="stat-label">周末加班是否满足</div>
+        <div class="stat-value" id="weekendStatus" style="font-size:15px;">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 本月加班目标 -->
+  <div class="panel plan-panel">
+    <div class="panel-header">🎯 本月加班目标 <span class="flex-badge" id="planMonthLabel"></span></div>
+    <div class="panel-body">
+      <div class="plan-input-row">
+        <div class="form-group">
+          <label for="planTargetInput">本月计划加班工时（小时）</label>
+          <input type="number" id="planTargetInput" min="0" step="0.5" placeholder="例如 30">
+        </div>
+        <button class="btn btn-primary" onclick="savePlanTarget()">✓ 保存目标</button>
+        <button class="btn btn-outline btn-sm" onclick="clearPlanTarget()" title="清除本月目标">清除</button>
+      </div>
+      <div class="plan-metrics">
+        <div class="plan-metric">
+          <div class="pm-label">本月已加班（平日）</div>
+          <div class="pm-value" id="planDone">—</div>
+        </div>
+        <div class="plan-metric">
+          <div class="pm-label">距离目标还差</div>
+          <div class="pm-value" id="planGap">—</div>
+        </div>
+        <div class="plan-metric">
+          <div class="pm-label">剩余工作日（含今天）</div>
+          <div class="pm-value pm-days" id="planWorkdays">—</div>
+          <div class="pm-note" id="planWorkdaysNote"></div>
+        </div>
+      </div>
+      <div class="plan-progress-wrap">
+        <div class="plan-progress"><div class="plan-progress-bar" id="planProgressBar"></div></div>
+        <div class="plan-progress-label" id="planProgressLabel">—</div>
+      </div>
+      <div class="plan-tip" id="planTip"></div>
+    </div>
+  </div>
+
+  <!-- Entry Panel -->
+  <div class="panel">
+    <div class="panel-header">📝 添加打卡记录</div>
+    <div class="panel-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>日期</label>
+          <input type="date" id="inputDate">
+        </div>
+        <div class="form-group">
+          <label>上班打卡时间</label>
+          <input type="time" id="inputStart" value="08:30">
+        </div>
+        <div class="form-group">
+          <label>下班打卡时间</label>
+          <input type="time" id="inputEnd" value="18:00">
+        </div>
+        <label class="checkbox-group" id="flexCheckLabel">
+          <input type="checkbox" id="inputFlex">
+          <span>使用弹性</span>
+        </label>
+        <div style="display:flex;gap:8px;align-items:end;padding-bottom:1px;">
+          <button class="btn btn-primary" onclick="addRecord()">＋ 添加记录</button>
+        </div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-excel btn-sm" onclick="prepareExcelImport()">📊 导入 Excel</button>
+        <button class="btn btn-outline btn-sm" onclick="importSample()">📥 导入示例数据</button>
+        <button class="btn btn-danger btn-sm" onclick="clearAll()">🗑 清空全部</button>
+        <button class="btn btn-outline btn-sm" id="switchMonthBtn" onclick="reopenMonthPicker()" style="display:none;">🗓 选择统计月份</button>
+        <span class="active-month-badge" id="activeMonthBadge">📅 当前统计：—</span>
+      </div>
+      <div class="rule-hint">
+        <strong>📐 算法说明：</strong>
+        ① <strong>08:30（含）前到岗</strong>：一律不算弹，早到分钟 <code>08:30 − 上班</code> 计入上午工时（如 08:25 → 5 分钟）；
+        ② <strong>08:30 后到岗</strong>：按到岗时间自动占用弹性次数（每月 8 次）；需补的工时封顶为 <code>08:30→09:30</code> 这 1 小时（<code>flex = min(上班 − 08:30, 60)</code>），优先用 18:00 后的时间补足，补足且超过 18:30 的部分才算晚间加班；
+        ③ 补不足标"需扣减工时"；迟到：弹日按 <code>上班 − 09:30</code>（该部分扣工资、不补工时），无弹日按 <code>上班 − 08:30</code>；
+        ④ 当天加班 = 上午早到分钟 + 晚间加班。
+        <br>
+        <strong>📊 Excel 导入：</strong>如果文件包含多个月份的打卡数据，会先让你选择要计算的月份，只导入并统计所选月份，弹性次数也按月重新计算。
+      </div>
+    </div>
+  </div>
+
+  <!-- Table Panel -->
+  <div class="panel">
+    <div class="panel-header">📋 打卡明细</div>
+    <div class="panel-body">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>日期</th>
+              <th>上班时间</th>
+              <th>下班时间</th>
+              <th>是否弹性</th>
+              <th>迟到时长</th>
+              <th>加班时长</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr>
+              <td colspan="8">
+                <div class="empty-state">
+                  <div class="empty-icon">📭</div>
+                  <p>暂无打卡记录</p>
+                  <p class="text-muted">请手动添加或点击"导入示例数据"开始</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /main-left -->
+
+  <!-- ========== 右侧：日历 ========== -->
+  <div class="main-right">
+    <div class="calendar-card">
+      <div class="calendar-header">
+        <button class="calendar-nav" onclick="changeMonth(-1)" title="上一月">◀</button>
+        <span class="month-label" id="calMonthLabel">2026年 7月</span>
+        <button class="calendar-nav" onclick="changeMonth(1)" title="下一月">▶</button>
+      </div>
+      <div class="calendar-weekdays">
+        <div class="weekend">日</div><div>一</div><div>二</div><div>三</div>
+        <div>四</div><div>五</div><div class="weekend">六</div>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+      <div class="calendar-legend">
+        <span><i class="legend-dot l-ot"></i>有加班</span>
+        <span><i class="legend-dot l-zero"></i>加班=0</span>
+        <span><i class="legend-dot l-warn"></i>需扣减</span>
+        <span><i class="legend-dot l-wkot"></i>周末加班</span>
+        <span><i class="legend-dot l-plan"></i>计划</span>
+        <span><i class="legend-dot l-late"></i>迟到</span>
+      </div>
+      <div class="calendar-legend" style="border-top:none;padding-top:2px;">
+        <span><i class="legend-dot l-holiday"></i>法定假日</span>
+        <span><i class="legend-dot l-workday"></i>调休上班</span>
+        <span><i class="legend-dot l-manual-holiday"></i>自定义假日</span>
+      </div>
+    </div>
+
+    <!-- 手动标记假期 -->
+    <div class="holiday-marker" id="holidayMarker">
+      <div class="marker-header" onclick="toggleHolidayMarker()">
+        <span class="marker-title">📌 假期标记管理</span>
+        <span class="marker-toggle">▼</span>
+      </div>
+      <div class="marker-body">
+        <div class="marker-body-inner">
+          <div class="marker-form-row">
+            <div class="form-group">
+              <label>日期</label>
+              <input type="date" id="markerDate">
+            </div>
+          </div>
+          <div class="marker-form-row" style="margin-top:8px;">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text-secondary);">
+              <input type="radio" name="markerType" value="holiday" checked style="accent-color:#c0202b;">
+              <span style="color:#c0202b;">标记为假日</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text-secondary);">
+              <input type="radio" name="markerType" value="workday" style="accent-color:#146b3a;">
+              <span style="color:#146b3a;">标记为调休工作日</span>
+            </label>
+          </div>
+          <div class="marker-btn-row">
+            <button class="btn btn-primary" onclick="markHoliday()">标记/修改</button>
+            <button class="btn btn-outline" onclick="unmarkHoliday()">取消标记</button>
+            <button class="btn btn-outline" style="color:var(--danger);" onclick="clearAllManualHolidays()">清空全部</button>
+          </div>
+          <div class="marker-list" id="markerList">
+            <div class="marker-empty">暂无手动标记</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 周末加班计划模拟器 -->
+    <div class="sim-card" id="simCard">
+      <div class="sim-header" onclick="toggleSimulator()">
+        <span class="sim-title">📋 周末加班计划模拟器</span>
+        <span class="sim-toggle">▼</span>
+      </div>
+      <div class="sim-body">
+        <div class="sim-body-inner">
+          <div class="sim-row">
+            <div class="form-group">
+              <label>计划日期</label>
+              <input type="date" id="simDate">
+            </div>
+            <div class="form-group">
+              <label>计划上班</label>
+              <input type="time" id="simStart" value="08:30">
+            </div>
+            <div class="form-group">
+              <label>计划下班</label>
+              <input type="time" id="simEnd" value="18:00">
+            </div>
+          </div>
+          <div class="sim-result" id="simResult">
+            <div class="sim-kv"><span class="kv-label">当前周末已加班</span><span class="kv-value" id="simCurrent">0小时0分钟</span></div>
+            <div class="sim-kv"><span class="kv-label">计划新增</span><span class="kv-value" id="simAdd">—</span></div>
+            <div class="sim-divider"></div>
+            <div class="sim-kv"><span class="kv-label">模拟后总计</span><span class="kv-value" id="simTotal">—</span></div>
+            <div class="sim-kv"><span class="kv-label">周末可加班上限</span><span class="kv-value" id="simMax">0小时0分钟</span></div>
+          </div>
+          <div class="sim-verdict none" id="simVerdict">请输入计划时间查看模拟结果</div>
+          <div class="sim-actions">
+            <button class="btn btn-outline btn-sm" onclick="resetSimulator()">重置</button>
+            <button class="btn btn-primary btn-sm" id="simAddBtn" disabled onclick="addPlanRecord()">＋ 添加为计划记录</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 倒计时改为右下角悬浮按钮 + 侧边抽屉（见页面底部） -->
+
+  </div><!-- /main-right -->
+
+</main>
+
+<footer class="xmas-footer">
+  <span id="footerGreeting">🎄 Merry Christmas &amp; Happy New Year</span>
+  <span class="xmas-footer-sub" id="footerSub">愿每一分钟加班，都被温柔而准确地计算 ✨</span>
+</footer>
+
+<!-- ========== 倒计时悬浮按钮 + 侧边抽屉 ========== -->
+<button class="countdown-fab" id="countdownFab" type="button" onclick="openCountdownDrawer()" title="打开我的倒计时">
+  <span class="countdown-fab-icon">⏳</span>
+  <span class="countdown-fab-text">倒计时</span>
+  <span class="countdown-fab-badge" id="countdownFabBadge" style="display:none;">0</span>
+</button>
+
+<div class="countdown-mask" id="countdownMask" onclick="if(event.target===this) closeCountdownDrawer()"></div>
+
+<aside class="countdown-drawer" id="countdownDrawer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="countdownDrawerTitle">
+  <div class="cd-drawer-header">
+    <div class="cd-drawer-title" id="countdownDrawerTitle">⏳ 我的倒计时</div>
+    <button class="cd-drawer-close" type="button" onclick="closeCountdownDrawer()" aria-label="关闭">✕</button>
+  </div>
+  <div class="cd-drawer-form">
+    <div class="cd-form-title" id="countdownFormTitle">➕ 添加倒计时</div>
+    <div class="cd-form-row">
+      <div class="form-group">
+        <label for="countdownNameInput">事件名称（可选）</label>
+        <input type="text" id="countdownNameInput" placeholder="例如：春节、发工资" maxlength="20">
+      </div>
+      <div class="form-group">
+        <label for="countdownDateInput">目标日期</label>
+        <div class="cd-date-field">
+          <input type="text" id="countdownDateInput" placeholder="点击选择日期" readonly autocomplete="off" onclick="toggleCountdownDatePicker()">
+          <!-- 自定义日期选择器：公历日期下方显示农历 -->
+          <div class="cd-picker" id="countdownDatePicker" aria-hidden="true">
+            <div class="cd-picker-head">
+              <div class="cd-picker-nav">
+                <button type="button" onclick="cdPickerShiftYear(-1)" title="上一年">«</button>
+                <button type="button" onclick="cdPickerShiftMonth(-1)" title="上一月">‹</button>
+              </div>
+              <div class="cd-picker-title" id="cdPickerTitle"></div>
+              <div class="cd-picker-nav">
+                <button type="button" onclick="cdPickerShiftMonth(1)" title="下一月">›</button>
+                <button type="button" onclick="cdPickerShiftYear(1)" title="下一年">»</button>
+              </div>
+            </div>
+            <div class="cd-picker-weekdays">
+              <span class="wk">日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="wk">六</span>
+            </div>
+            <div class="cd-picker-grid" id="cdPickerGrid"></div>
+            <div class="cd-picker-foot">
+              <button type="button" class="cd-picker-today-btn" onclick="cdPickerPickToday()">今天</button>
+              <button type="button" class="cd-picker-close-btn" onclick="closeCountdownDatePicker()">关闭</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cd-form-actions">
+      <button class="btn btn-outline btn-sm" id="countdownCancelEdit" type="button" style="display:none;" onclick="cancelCountdownEdit()">取消修改</button>
+      <button class="btn btn-primary btn-sm" id="countdownSubmitBtn" type="button" onclick="submitCountdownForm()">添加</button>
+    </div>
+  </div>
+  <div class="cd-list" id="countdownList">
+    <div class="cd-empty">还没有倒计时，先在上方添加一个吧～</div>
+  </div>
+</aside>
+
+<!-- ========== 导入方式选择弹窗 ========== -->
+<div class="modal-mask" id="importModeModal" aria-hidden="true">
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="importModeTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="importModeTitle">📊 选择导入方式</div>
+      <button class="modal-close" type="button" onclick="closeImportModeModal()" aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc">请选择这份表格的数据类型：<b>单月</b>直接解析并统计，<b>跨月</b>会先列出月份由你选择。</p>
+      <div class="import-mode-grid">
+        <button type="button" class="mode-option" data-mode="single" onclick="chooseImportMode('single')">
+          <span class="mode-icon">📅</span>
+          <span class="mode-name">单月数据</span>
+          <span class="mode-note">文件里只有一个月，直接解析计算</span>
+        </button>
+        <button type="button" class="mode-option" data-mode="multi" onclick="chooseImportMode('multi')">
+          <span class="mode-icon">🗓️</span>
+          <span class="mode-name">跨月数据</span>
+          <span class="mode-note">文件含多个月，先选月份再统计</span>
+        </button>
+      </div>
+      <p class="modal-note" id="importModeNote">上次选择：<b>未设置</b></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" type="button" onclick="closeImportModeModal()">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 月份选择弹窗 ========== -->
+<div class="modal-mask" id="monthPickerModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="monthPickerTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="monthPickerTitle">📅 选择要计算的月份</div>
+      <button class="modal-close" type="button" onclick="closeMonthPicker()" aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc">检测到共 <b id="monthPickerCount">0</b> 个月份的打卡数据。请选择要计算的月份，<b>只保留并统计所选月份</b>。</p>
+      <div class="month-grid" id="monthGrid"></div>
+      <p class="modal-note" id="monthPickerNote"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" type="button" onclick="closeMonthPicker()">取消</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/utils.js" charset="utf-8"></script>
+<script src="js/lunar.js" charset="utf-8"></script>
+<script src="js/storage.js" charset="utf-8"></script>
+<script src="js/holidays.js" charset="utf-8"></script>
+<script src="js/calculator.js" charset="utf-8"></script>
+<script src="js/ui.js" charset="utf-8"></script>
+<script src="js/calendar.js" charset="utf-8"></script>
+<script src="js/plan.js" charset="utf-8"></script>
+<script src="js/simulator.js" charset="utf-8"></script>
+<script src="js/countdown.js" charset="utf-8"></script>
+<script src="js/excel.js" charset="utf-8"></script>
+<script src="js/main.js" charset="utf-8"></script>
+<script src="js/newyear-interactive.js" charset="utf-8"></script>
+
+</body>
+</html>

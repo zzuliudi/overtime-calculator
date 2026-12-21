@@ -1,0 +1,16 @@
+# 依赖
+node_modules/
+
+# 个人考勤数据与打包文件（不要上传）
+*.xlsx
+*.xls
+*.csv
+*.rar
+*.zip
+
+# 系统 / 编辑器文件
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.claude/
