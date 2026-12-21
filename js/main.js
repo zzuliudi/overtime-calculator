@@ -20,8 +20,10 @@
   });
 
   loadRecords();
+  loadCalcMode();
   loadManualHolidays();
   loadMonthPlan();
+  updateCalcModeUI();
 
   // 有历史记录时，统计月份默认取记录中最晚月份
   if (!activeMonth) setActiveMonth(latestRecordMonth());

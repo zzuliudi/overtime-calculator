@@ -39,6 +39,21 @@
   <!-- ========== 左侧：主内容区 ========== -->
   <div class="main-left">
 
+  <!-- 计算方式切换（公共组件，与主题无关） -->
+  <section class="calc-mode-bar" id="calcModeBar" aria-label="计算方式切换">
+    <div class="calc-tabs" role="tablist" aria-label="计算方式">
+      <button type="button" class="calc-tab active" data-mode="minute" role="tab" aria-selected="true" onclick="setCalcMode('minute')">
+        <span class="calc-tab-label">⏱ 分钟计算</span>
+        <span class="calc-tab-note">当前计算原则 · 每天按分钟精确累计，早到与弹性都计到分钟</span>
+      </button>
+      <button type="button" class="calc-tab" data-mode="company" role="tab" aria-selected="false" onclick="setCalcMode('company')">
+        <span class="calc-tab-label">🏢 公司计算</span>
+        <span class="calc-tab-note">公司口径 · 晚间加班按 0.5 小时向下取整，未补足弹性/迟到按分钟扣，纯早到按分钟计</span>
+      </button>
+    </div>
+    <div class="calc-mode-desc" id="calcModeDesc"></div>
+  </section>
+
   <!-- Stats Row 1: 平日加班 + 弹性次数 + 迟到 -->
   <div class="stats-row">
     <div class="stat-card">
@@ -162,6 +177,9 @@
         ② <strong>08:30 后到岗</strong>：按到岗时间自动占用弹性次数（每月 8 次）；需补的工时封顶为 <code>08:30→09:30</code> 这 1 小时（<code>flex = min(上班 − 08:30, 60)</code>），优先用 18:00 后的时间补足，补足且超过 18:30 的部分才算晚间加班；
         ③ 补不足标"需扣减工时"；迟到：弹日按 <code>上班 − 09:30</code>（该部分扣工资、不补工时），无弹日按 <code>上班 − 08:30</code>；
         ④ 当天加班 = 上午早到分钟 + 晚间加班。
+        <br>
+        <strong>🏢 公司口径（顶部切到「公司计算」时）：</strong>
+        晚间加班从 18:30 起算并按 0.5 小时向下取整（已补足弹性的天数不再按天扣弹性）；弹性未补足的天数按实际未补分钟从当月加班总工时中扣减；纯早到（当天无晚间加班）按实际分钟计入，有晚间加班时早到并入当天一起取整；迟到按实际分钟从当天加班中扣减。
         <br>
         <strong>📊 Excel 导入：</strong>如果文件包含多个月份的打卡数据，会先让你选择要计算的月份，只导入并统计所选月份，弹性次数也按月重新计算。
       </div>
@@ -435,8 +453,11 @@
 <script src="js/simulator.js" charset="utf-8"></script>
 <script src="js/countdown.js" charset="utf-8"></script>
 <script src="js/excel.js" charset="utf-8"></script>
+<script src="js/calc-mode.js" charset="utf-8"></script>
 <script src="js/main.js" charset="utf-8"></script>
 <script src="js/newyear-interactive.js" charset="utf-8"></script>
+<script src="js/christmas-interactive.js" charset="utf-8"></script>
+<script src="js/trail-follow.js" charset="utf-8"></script>
 
 </body>
 </html>

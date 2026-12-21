@@ -1,3 +1,22 @@
+// 计算口径转换：
+//   minute  → 按分钟精确累计（原有规则）
+//   company → 公司口径（以 12-01~12-17 的 19.55h 为基准反推）：
+//             ① 弹性已补足的弹性日：晚间加班从 18:30 起算，按 0.5 小时向下取整
+//             ② 弹性未补足的天数：按实际未补分钟从当月加班中扣减（deductMinutes）
+//             ③ 纯早到（当天无晚间加班）按实际分钟计入；有晚间加班时早到并入当天再取整
+//             ④ 迟到按实际分钟从当天加班中扣减
+function applyCalcMode(minutes) {
+  if (minutes <= 0) return 0;
+  if (calcMode === 'company') return Math.floor(minutes / 30) * 30;
+  return minutes;
+}
+
+// 公司口径下需从当月总加班中额外扣减的分钟（弹性未补足）
+function companyDeficitMinutes(result) {
+  if (calcMode !== 'company') return 0;
+  return (result && result.status === 'deduct') ? (result.deductMinutes || 0) : 0;
+}
+
 // 周末加班计算（不区分迟到早退，扣除午休和晚餐时段）
 function calcWeekendOvertime(startTime, endTime) {
   const S = timeToMin(startTime);
@@ -12,9 +31,10 @@ function calcWeekendOvertime(startTime, endTime) {
   const dinnerOverlap = rangeOverlap(S, E, 1080, 1110);
 
   const ot = total - lunchOverlap - dinnerOverlap;
+  const minutes = applyCalcMode(Math.max(0, ot));
   return {
-    minutes:  Math.max(0, ot),
-    status:   ot > 0 ? 'ot' : 'none',
+    minutes,
+    status:   minutes > 0 ? 'ot' : 'none',
     isWeekend: true,
     lateMinutes: 0,
   };
@@ -42,9 +62,20 @@ function calcOvertime(dateStr, startTime, endTime, useFlex) {
   if (!isFlexDay) {
     // 无弹：迟到从 08:30 起算（迟到扣工资，不再补工时）；18:30 后照常算加班
     const lateMinutes = Math.max(0, S - STD_START);
+    const evening = Math.max(0, diff1830);
+    let minutes;
+    if (calcMode === 'company') {
+      // 公司口径：有晚间加班时，早到并入当天一起按 0.5 小时向下取整，再扣迟到分钟；
+      // 纯早到（没有晚间加班）按实际分钟保留
+      minutes = evening > 0
+        ? Math.max(0, applyCalcMode(evening + earlyMin) - lateMinutes)
+        : earlyMin;
+    } else {
+      minutes = evening + earlyMin;
+    }
     return {
-      minutes: Math.max(0, diff1830) + earlyMin,
-      status:  (diff1830 > 0 || earlyMin > 0) ? 'ot' : 'none',
+      minutes,
+      status:  minutes > 0 ? 'ot' : 'none',
       lateMinutes,
     };
   }
@@ -56,6 +87,16 @@ function calcOvertime(dateStr, startTime, endTime, useFlex) {
 
   // 迟到时长：09:30 内属于弹性范围，超过 09:30 的部分才算迟到
   const lateMinutes = Math.max(0, S - LATE_START);
+
+  if (calcMode === 'company') {
+    // 公司口径：弹性未补足的记录保留需扣减分钟（计入当月总扣减）；
+    // 弹性已补足的记录不按天扣弹性，晚间加班按 0.5 小时向下取整，再扣迟到分钟
+    if (diff1800 < flex) {
+      return { minutes: 0, status: 'deduct', lateMinutes, deductMinutes: flex - diff1800 };
+    }
+    const minutes = Math.max(0, applyCalcMode(Math.max(0, diff1830)) - lateMinutes);
+    return { minutes, status: minutes > 0 ? 'ot' : 'none', lateMinutes };
+  }
 
   if (diff1800 < flex) {
     // 下班至18:00的时长不足抵扣弹性迟到，需扣减差额（应到 18:00+flex 与实际下班的差距）
@@ -71,7 +112,7 @@ function calcOvertime(dateStr, startTime, endTime, useFlex) {
   }
 
   // diff1830 > flex
-  const ot = diff1830 - flex;
+  const ot = applyCalcMode(diff1830 - flex);
   return { minutes: Math.max(0, ot), status: ot > 0 ? 'ot' : 'none', lateMinutes };
 }
 

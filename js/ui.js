@@ -22,6 +22,7 @@ function renderStats() {
   let weekdayMin = 0;
   let weekendMin = 0;
   let lateTotalMin = 0;
+  let weekdayDeficitMin = 0;
 
   records.forEach(r => {
     if (r.plan) return;  // 计划记录不参与统计
@@ -33,8 +34,10 @@ function renderStats() {
         weekdayMin += result.minutes;
       }
     }
+    if (!result.isWeekend) weekdayDeficitMin += companyDeficitMinutes(result);
     lateTotalMin += (result.lateMinutes || 0);
   });
+  weekdayMin = Math.max(0, weekdayMin - weekdayDeficitMin);
 
   // 平日加班
   const wdHM = minToHM(weekdayMin);

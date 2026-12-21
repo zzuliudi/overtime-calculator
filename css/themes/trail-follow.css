@@ -1,0 +1,43 @@
+/* ============================================================
+   ✨ 通用鼠标跟随 · ImageTrail 图标轨迹样式
+   - 由 js/trail-follow.js 在 christmas / newyear / newday
+     三个主题下按需注入，其它主题零影响
+   - 层级 14：低于提示(1000)、福袋面板(900 但 pointer-events 隔离)、
+     烟花(1200)、弹窗(2000)，不会遮挡任何交互
+   ============================================================ */
+.tf-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 14;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tf-icon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 34px;
+  line-height: 1;
+  opacity: 0;
+  color: #fff;
+  border: 2px solid var(--tf-border, rgba(255, 255, 255, .78));
+  box-shadow:
+    0 8px 22px var(--tf-shadow, rgba(0, 0, 0, .32)),
+    inset 0 1px 3px rgba(255, 255, 255, .45);
+  will-change: transform, opacity;
+}
+
+/* 无 Web Animations API 时的降级动画 */
+@keyframes tf-fallback-pop {
+  0%   { opacity: 0; transform: scale(.45) rotate(-15deg); }
+  42%  { opacity: 1; transform: scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translateY(-28px) scale(.28) rotate(14deg); }
+}
+.tf-icon.fallback-pop { animation: tf-fallback-pop .9s cubic-bezier(.22,.68,.24,1) forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-layer { display: none; }
+}

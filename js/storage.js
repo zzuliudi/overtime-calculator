@@ -24,6 +24,29 @@ function saveRecords() {
 }
 
 // ─────────────────────────────────────
+// 计算方式：分钟计算 / 公司计算（晚间加班0.5小时向下取整 + 未补足弹性/迟到按分钟扣 + 纯早到按分钟）
+// ─────────────────────────────────────
+const STORAGE_KEY_CALC_MODE = 'ot_calc_mode';
+let calcMode = 'minute';   // 'minute' | 'company'
+
+function loadCalcMode() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY_CALC_MODE);
+    if (saved === 'minute' || saved === 'company') calcMode = saved;
+  } catch (e) {
+    calcMode = 'minute';
+  }
+}
+
+function saveCalcMode() {
+  try {
+    localStorage.setItem(STORAGE_KEY_CALC_MODE, calcMode);
+  } catch (e) {
+    // localStorage 不可用时静默忽略
+  }
+}
+
+// ─────────────────────────────────────
 // 当前统计月份（导入 Excel 选择月份后生效）
 // ─────────────────────────────────────
 let activeMonth = null;   // 'YYYY-MM'；null 时自动取记录中最晚月份

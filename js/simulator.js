@@ -69,6 +69,7 @@ function updateSimulator() {
   // 获取实际数据（排除计划记录）
   let weekdayMin = 0;
   let weekendMin = 0;
+  let weekdayDeficitMin = 0;
   records.forEach(r => {
     if (r.plan) return;
     const result = calcOvertime(r.date, r.start, r.end, isFlexRecord(r));
@@ -76,7 +77,9 @@ function updateSimulator() {
       if (result.isWeekend) weekendMin += result.minutes;
       else weekdayMin += result.minutes;
     }
+    if (!result.isWeekend) weekdayDeficitMin += companyDeficitMinutes(result);
   });
+  weekdayMin = Math.max(0, weekdayMin - weekdayDeficitMin);
 
   // 当前周末已加班
   document.getElementById('simCurrent').textContent = minToHM(weekendMin).text;

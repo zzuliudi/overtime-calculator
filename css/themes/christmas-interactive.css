@@ -1,0 +1,127 @@
+/* ============================================================
+   🎄 圣诞主题 · 互动增强层（仅圣诞主题加载）
+   - 「雪大 / 雪小」按钮：点击切换下雪强度，档位明确反馈
+   - 鼠标跟随轨迹样式已抽到 css/themes/trail-follow.css
+     （圣诞 / 元旦 / 春节三主题共用），本文件只管雪量控制
+   - 仅由 js/christmas-interactive.js 在圣诞主题下注入，
+     其它主题不会加载本文件，零影响
+   ============================================================ */
+
+/* ── 雪量控制 ───────────────────────────────────────────── */
+.xmas-snow-ctrl {
+  position: fixed;
+  left: 22px;
+  bottom: 24px;
+  z-index: 26;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 7px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, .86);
+  border: 1px solid rgba(212, 175, 55, .65);
+  box-shadow: 0 6px 18px rgba(8, 46, 34, .18);
+  backdrop-filter: blur(6px);
+}
+.xmas-snow-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #0d4633;
+  padding: 0 4px 0 6px;
+  white-space: nowrap;
+}
+.xmas-snow-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 13px;
+  border: 1px solid #cfe0d2;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .6);
+  color: #3f6b52;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .3px;
+  cursor: pointer;
+  user-select: none;
+  transition: background .2s, color .2s, border-color .2s, transform .15s, box-shadow .2s;
+}
+.xmas-snow-btn .ico { font-size: 14px; line-height: 1; }
+.xmas-snow-btn:hover { transform: translateY(-1px); }
+.xmas-snow-btn:focus-visible { outline: 2px solid #d4af37; outline-offset: 2px; }
+.xmas-snow-btn[data-snow="heavy"]:hover {
+  border-color: #a9151e;
+  color: #a9151e;
+  background: #fdeaea;
+}
+.xmas-snow-btn[data-snow="light"]:hover {
+  border-color: #0d4633;
+  color: #0d4633;
+  background: #e9f3ea;
+}
+/* 点击锁定（active）状态——一眼看得出当前档位 */
+.xmas-snow-btn[data-snow="heavy"].active {
+  background: linear-gradient(180deg, #d63036, #a9151e);
+  border-color: #8e1018;
+  color: #fff8e7;
+  box-shadow: 0 3px 10px rgba(169, 21, 30, .4);
+}
+.xmas-snow-btn[data-snow="light"].active {
+  background: linear-gradient(180deg, #0d5c3f, #082e22);
+  border-color: #d4af37;
+  color: #ffe6a7;
+  box-shadow: 0 3px 10px rgba(13, 70, 51, .3);
+}
+
+/* ── 下雪强度档位 ───────────────────────────────────────── */
+/* 雪大：更大、更快、更密，带雪光 */
+.snow-layer.snow-heavy i {
+  font-size: calc(var(--size, 12px) * 2.3);
+  animation-duration: calc(var(--d, 14s) * .24);
+  text-shadow:
+    0 0 6px rgba(255, 255, 255, 1),
+    0 0 14px rgba(210, 232, 222, .95),
+    0 0 24px rgba(212, 175, 55, .45);
+}
+/* 雪大时追加的密集雪花（默认隐藏） */
+.snow-layer i.xsnow-extra { display: none; }
+.snow-layer.snow-heavy i.xsnow-extra { display: block; }
+.snow-layer.snow-heavy i.xsnow-extra:nth-child(2n) {
+  color: #fff8e7;
+  font-size: calc(var(--size, 12px) * 2.9);
+  animation-duration: calc(var(--d, 14s) * .2);
+}
+.snow-layer.snow-heavy i.xsnow-extra:nth-child(3n) {
+  color: #ffe6a7;
+  font-size: calc(var(--size, 12px) * 1.9);
+  animation-duration: calc(var(--d, 14s) * .28);
+}
+.snow-layer.snow-heavy::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 0%,
+    rgba(255, 255, 255, .18) 0%,
+    rgba(255, 248, 231, 0) 62%);
+}
+
+/* 雪小：更小、更慢、数量减半 */
+.snow-layer.snow-light i {
+  font-size: calc(var(--size, 12px) * .62);
+  animation-duration: calc(var(--d, 14s) * 1.75);
+}
+.snow-layer.snow-light i:nth-child(2n) { display: none; }
+.snow-layer.snow-light i.xsnow-extra { display: none; }
+
+/* ── 移动端 / 减少动态偏好 ──────────────────────────────── */
+@media (max-width: 720px) {
+  .xmas-snow-ctrl { left: 12px; bottom: 14px; }
+  .xmas-snow-label { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snow-layer.snow-heavy i,
+  .snow-layer.snow-light i { animation-duration: var(--d, 14s); }
+}
