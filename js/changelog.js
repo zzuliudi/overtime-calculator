@@ -4,6 +4,17 @@
 // ─────────────────────────────────────
 const APP_CHANGELOG = [
   {
+    id: '2026-12-22-excel-progress',
+    date: '2026-12-22',
+    title: 'Excel 导入进度条 & 公告弹窗样式优化',
+    items: [
+      'Excel 导入新增顶部全局进度条：实时展示加载 / 解析 / 整理各阶段进度，完成后自动收起',
+      '大表格分块解析并让出主线程，导入过程界面不再卡顿',
+      '更新公告弹窗全新排版：标签与日期分列、标题突出显示、条目分隔并带勾选图标',
+      '修复弹窗顶部两个圆角被头部背景遮挡、缺少金色边框的问题'
+    ]
+  },
+  {
     id: '2026-12-22-changelog',
     date: '2026-12-22',
     title: '新增更新公告功能',
@@ -106,11 +117,11 @@ function renderChangelogList() {
   const entry = APP_CHANGELOG[0];
   const itemsHtml = (entry.items || []).map(text => `<li>${changelogEscape(text)}</li>`).join('');
   listEl.innerHTML = `<div class="cl-entry latest">
-    <div class="cl-entry-head">
-      <span class="cl-badge">最新</span>
-      <span class="cl-title">${changelogEscape(entry.title || '')}</span>
+    <div class="cl-entry-top">
+      <span class="cl-badge">${changelogEscape(entry.tag || '最新更新')}</span>
+      <span class="cl-date">${changelogEscape(entry.date || '')}</span>
     </div>
-    <div class="cl-date">${changelogEscape(entry.date || '')}</div>
+    <div class="cl-title">${changelogEscape(entry.title || '')}</div>
     <ul class="cl-items">${itemsHtml}</ul>
   </div>`;
 }

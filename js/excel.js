@@ -59,6 +59,95 @@ function ensureXLSX() {
   return xlsxPromise;
 }
 
+// ─────────────────────────────────────
+// 全局进度条：加载 / 解析 Excel 时展示进度，完成后自动关闭
+// ─────────────────────────────────────
+const ExcelProgress = (() => {
+  let root = null, fill = null, textEl = null, pctEl = null;
+  let hideTimer = null;
+  let lastPercent = 0;
+
+  function ensure() {
+    if (root && document.body.contains(root)) return;
+    root = document.createElement('div');
+    root.className = 'global-progress';
+    root.setAttribute('role', 'progressbar');
+    root.setAttribute('aria-hidden', 'true');
+    root.setAttribute('aria-valuemin', '0');
+    root.setAttribute('aria-valuemax', '100');
+    root.innerHTML = `
+      <div class="gp-meta">
+        <span class="gp-label"><span class="gp-spinner"></span><span class="gp-text"></span></span>
+        <span class="gp-pct">0%</span>
+      </div>
+      <div class="gp-track"><div class="gp-fill"></div></div>`;
+    document.body.appendChild(root);
+    fill = root.querySelector('.gp-fill');
+    textEl = root.querySelector('.gp-text');
+    pctEl = root.querySelector('.gp-pct');
+  }
+
+  function applyPercent(p) {
+    const v = Math.max(0, Math.min(100, Math.round(p)));
+    lastPercent = v;
+    fill.style.width = v + '%';
+    pctEl.textContent = v + '%';
+    root.setAttribute('aria-valuenow', String(v));
+  }
+
+  function show(text) {
+    ensure();
+    clearTimeout(hideTimer);
+    root.classList.remove('done', 'error', 'visible');
+    applyPercent(0);
+    textEl.textContent = text || '正在处理…';
+    root.setAttribute('aria-hidden', 'false');
+    // 先以初始态挂载，再触发过渡
+    requestAnimationFrame(() => root.classList.add('visible'));
+  }
+
+  // 进度只增不减，避免视觉回退
+  function set(percent, text) {
+    if (!root) return;
+    applyPercent(Math.max(lastPercent, percent));
+    if (text) textEl.textContent = text;
+  }
+
+  function finish(text) {
+    if (!root) return;
+    applyPercent(100);
+    textEl.textContent = text || '解析完成';
+    root.classList.add('done');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hide, 420);
+  }
+
+  function fail(text) {
+    if (!root) return;
+    textEl.textContent = text || '解析失败';
+    root.classList.add('error');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hide, 1400);
+  }
+
+  function hide() {
+    if (!root) return;
+    root.classList.remove('visible');
+    root.setAttribute('aria-hidden', 'true');
+    hideTimer = setTimeout(() => {
+      root.classList.remove('done', 'error');
+      applyPercent(0);
+    }, 260);
+  }
+
+  return { show, set, finish, fail, hide };
+})();
+
+// 让出主线程，确保进度条的更新能先绘制出来
+function yieldToUI() {
+  return new Promise(resolve => setTimeout(resolve, 16));
+}
+
 // 点击导入按钮：先让用户选择单月 / 跨月，再打开文件选择框
 function prepareExcelImport() {
   ensureXLSX().catch(() => {});   // 失败时在真正解析阶段再提示
@@ -108,23 +197,41 @@ async function handleExcelImport(event) {
   if (!file) return;
 
   try {
-    toast('正在解析 Excel…', 'info');
-    // 让提示先绘制出来，再做同步的重活，避免界面看起来"卡死"
-    await new Promise(resolve => requestAnimationFrame(() => resolve()));
+    ExcelProgress.show('正在准备解析 Excel…');
+    await yieldToUI();
+    ExcelProgress.set(6);
 
-    const XLSX = await ensureXLSX();
+    let XLSX = window.XLSX;
+    if (!XLSX) {
+      ExcelProgress.set(10, '正在加载 Excel 解析库…');
+      await yieldToUI();
+      XLSX = await ensureXLSX();
+    }
     activeXLSX = XLSX;
+    ExcelProgress.set(24, '正在读取文件…');
+    await yieldToUI();
     const buffer = await file.arrayBuffer();
+
+    ExcelProgress.set(38, '正在解析工作簿…');
+    await yieldToUI();
     const workbook = XLSX.read(new Uint8Array(buffer), { type: 'array' });
     const sheetName = workbook.SheetNames[0];
     if (!sheetName) throw new Error('文件中没有工作表');
 
     // 第一阶段：轻量扫描，只取日期列和打卡列，建立月份索引
-    const scanned = scanSheet(XLSX, workbook.Sheets[sheetName]);
+    ExcelProgress.set(55, '正在扫描打卡数据…');
+    await yieldToUI();
+    const scanned = await scanSheet(XLSX, workbook.Sheets[sheetName], ratio => {
+      ExcelProgress.set(55 + ratio * 27, '正在扫描打卡数据…');
+    });
     if (scanned.rows.length === 0) {
+      ExcelProgress.fail('未解析到有效打卡记录');
       toast('未从 Excel 中解析到有效打卡记录', 'warning');
       return;
     }
+
+    ExcelProgress.set(84, '正在整理月份数据…');
+    await yieldToUI();
 
     importedRawRows = scanned.rows;
     importedAllRecords = [];   // 本次是 Excel 导入，清掉本地记录快照
@@ -133,32 +240,42 @@ async function handleExcelImport(event) {
 
     if (importMode === 'single') {
       // 单月快速路径：不做月份选择，直接取数据中的月份解析并统计
-      quickSingleMonthImport();
+      await quickSingleMonthImport();
     } else {
       // 跨月路径：列出所有月份让用户选择
       if (importedMonths.length > 1) {
+        ExcelProgress.finish('扫描完成');
         openMonthPicker();
       } else {
-        applyMonthSelection(importedMonths[0].key);
+        await applyMonthSelection(importedMonths[0].key);
+        ExcelProgress.finish('导入完成');
       }
     }
   } catch (err) {
+    ExcelProgress.fail('解析失败');
     console.error(err);
     toast('Excel 解析失败：' + (err && err.message ? err.message : err), 'error');
   }
 }
 
 // 单月快速路径：跳过月份选择弹窗，直接按文件中数据所在月份解析统计
-function quickSingleMonthImport() {
+async function quickSingleMonthImport() {
   if (!importedMonths.length) {
+    ExcelProgress.fail('未解析到有效打卡记录');
     toast('未从 Excel 中解析到有效打卡记录', 'warning');
     return;
   }
 
   // 取数据中最后一个月份（通常是最新的那个月）
   const ym = importedMonths[importedMonths.length - 1].key;
+  ExcelProgress.set(90, '正在解析月度打卡记录…');
+  await yieldToUI();
   const ok = applyMonthSelection(ym, { skipConfirm: true, silent: true });
-  if (!ok) return;
+  if (!ok) {
+    ExcelProgress.fail('该月份没有有效打卡记录');
+    return;
+  }
+  ExcelProgress.finish('导入完成');
 
   const parsed = parsedMonthCache.get(ym);
   let msg = `已按单月模式导入 ${monthLabel(ym)} 共 ${parsed.records.length} 条记录`;
@@ -199,7 +316,7 @@ function normalizeDate(XLSX, dateRaw) {
   return /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? dateStr : '';
 }
 
-function scanSheet(XLSX, sheet) {
+async function scanSheet(XLSX, sheet, onProgress) {
   const rows = [];
   if (!sheet || !sheet['!ref']) return { rows };
 
@@ -209,20 +326,28 @@ function scanSheet(XLSX, sheet) {
   const colName = c => XLSX.utils.encode_cell({ r: 0, c }).replace(/\d+$/, '');
   const datePrefix = colName(range.s.c + 1);    // B 列：日期
   const swipePrefix = colName(range.s.c + 10);  // K 列：刷卡数据
+  const startRow = range.s.r + 1;
+  const totalRows = Math.max(1, endRow - startRow + 1);
+  const CHUNK = 2000;
 
   // 从第 2 行开始（跳过表头），只访问这两个单元格
-  for (let r = range.s.r + 1; r <= endRow; r++) {
+  for (let r = startRow; r <= endRow; r++) {
     const rowNo = r + 1;
     const dCell = sheet[datePrefix + rowNo];
     const sCell = sheet[swipePrefix + rowNo];
-    if (!dCell || !sCell) continue;
+    if (dCell && sCell) {
+      const dateStr = normalizeDate(XLSX, cellText(XLSX, dCell));
+      // 只保留单元格引用，不做字符串拼接/正则；时间解析留给选中的月份
+      if (dateStr) rows.push({ date: dateStr, swipeCell: sCell });
+    }
 
-    const dateStr = normalizeDate(XLSX, cellText(XLSX, dCell));
-    if (!dateStr) continue;
-
-    // 只保留单元格引用，不做字符串拼接/正则；时间解析留给选中的月份
-    rows.push({ date: dateStr, swipeCell: sCell });
+    // 大表分块让出主线程，让进度条能实时刷新
+    if ((r - startRow + 1) % CHUNK === 0 && r < endRow) {
+      if (onProgress) onProgress((r - startRow + 1) / totalRows);
+      await yieldToUI();
+    }
   }
+  if (onProgress) onProgress(1);
   return { rows };
 }
 
