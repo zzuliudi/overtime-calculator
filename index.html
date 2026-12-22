@@ -361,6 +361,26 @@
   <span class="xmas-footer-sub" id="footerSub">愿每一分钟加班，都被温柔而准确地计算 ✨</span>
 </footer>
 
+<!-- ========== 更新公告悬浮按钮 + 弹窗 ========== -->
+<button class="changelog-fab" id="changelogFab" type="button" onclick="openChangelogModal()" title="查看更新公告">
+  <span class="changelog-fab-icon">📢</span>
+  <span class="changelog-fab-text">更新公告</span>
+  <span class="changelog-fab-dot" id="changelogFabDot" style="display:none;"></span>
+</button>
+
+<div class="modal-mask" id="changelogModal" aria-hidden="true" onclick="if(event.target===this) closeChangelogModal()">
+  <div class="modal modal-changelog" role="dialog" aria-modal="true" aria-labelledby="changelogModalTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="changelogModalTitle">📢 更新公告</div>
+      <button class="modal-close" type="button" onclick="closeChangelogModal()" aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc">展示最近一次更新的内容。</p>
+      <div class="cl-list" id="changelogList"></div>
+    </div>
+  </div>
+</div>
+
 <!-- ========== 倒计时悬浮按钮 + 侧边抽屉 ========== -->
 <button class="countdown-fab" id="countdownFab" type="button" onclick="openCountdownDrawer()" title="打开我的倒计时">
   <span class="countdown-fab-icon">⏳</span>
@@ -478,6 +498,7 @@
 <script src="js/plan.js" charset="utf-8"></script>
 <script src="js/simulator.js" charset="utf-8"></script>
 <script src="js/countdown.js" charset="utf-8"></script>
+<script src="js/changelog.js" charset="utf-8"></script>
 <script src="js/excel.js" charset="utf-8"></script>
 <script src="js/calc-mode.js" charset="utf-8"></script>
 <script src="js/main.js" charset="utf-8"></script>

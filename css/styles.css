@@ -2007,3 +2007,125 @@
 
   .cd-picker-close-btn { color: var(--text-secondary); }
   .cd-picker-close-btn:hover { background: #f3f4f6; }
+
+  /* ── 更新公告：悬浮按钮 + 弹窗列表 ── */
+  .changelog-fab {
+    position: fixed;
+    right: 22px;
+    bottom: 80px;
+    z-index: 930;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--card-bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.10);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .changelog-fab:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+  }
+
+  .changelog-fab:focus-visible {
+    outline: 3px solid rgba(79, 110, 247, 0.4);
+    outline-offset: 2px;
+  }
+
+  .changelog-fab-icon { font-size: 16px; line-height: 1; }
+
+  .changelog-fab-dot {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--danger);
+    box-shadow: 0 0 0 2px var(--card-bg);
+    animation: clDotPulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes clDotPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50%      { transform: scale(1.25); opacity: 0.75; }
+  }
+
+  .cl-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .cl-entry {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: #fafbfc;
+  }
+
+  .cl-entry.latest {
+    border-color: #cfd6ff;
+    background: #f6f8ff;
+    box-shadow: 0 0 0 2px rgba(79, 110, 247, 0.08);
+  }
+
+  .cl-entry-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .cl-badge {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--primary);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .cl-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .cl-date {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 3px;
+  }
+
+  .cl-items {
+    margin: 10px 0 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .cl-items li {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .cl-items li::marker { color: var(--primary); }
+
+  .cl-empty {
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-secondary);
+    padding: 24px 0;
+  }
