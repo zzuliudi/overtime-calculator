@@ -2,10 +2,12 @@
 // 倒计时模块：侧边抽屉 + 多个倒计时管理（增删改，本地保存）
 // ─────────────────────────────────────
 const STORAGE_KEY_COUNTDOWNS = 'ot_calc_countdowns';
+const STORAGE_KEY_COUNTDOWN_PINNED = 'ot_calc_countdown_pinned';  // 首页展示中的倒计时 id
 const LEGACY_KEY_COUNTDOWN = 'ot_calc_countdown';   // 旧版单条倒计时，自动迁移
 
 let countdownItems = [];       // [{ id, name, date }]
 let countdownEditingId = null; // 正在修改的条目 id
+let pinnedCountdownId = null;  // 固定展示在首页的条目 id（同一时间仅一个）
 
 // 目标日期距今天的天数（按本地日历日计算，避免时区/夏令时误差）
 function calcCountdownDays(dateStr) {
@@ -193,13 +195,15 @@ function renderCountdownList() {
       cls = 'past';
       badgeHtml = `<span class="cd-item-label">已过</span><span class="cd-item-num">${-it.days}</span><span class="cd-item-unit">天</span>`;
     }
-    return `<div class="cd-item ${cls}">
+    const pinned = it.id === pinnedCountdownId;
+    return `<div class="cd-item ${cls}${pinned ? ' pinned' : ''}">
       <div class="cd-item-info">
         <div class="cd-item-name">${nameHtml}</div>
         <div class="cd-item-date">${dateText}</div>
       </div>
       <div class="cd-item-badge">${badgeHtml}</div>
       <div class="cd-item-actions">
+        <button class="btn-icon cd-pin-btn${pinned ? ' active' : ''}" type="button" onclick="togglePinCountdown('${it.id}')" title="${pinned ? '取消首页展示' : '展示在首页'}">📌</button>
         <button class="btn-icon" type="button" onclick="editCountdown('${it.id}')" title="修改">✏️</button>
         <button class="btn-icon" type="button" onclick="deleteCountdown('${it.id}')" title="删除">✕</button>
       </div>
@@ -280,6 +284,7 @@ function submitCountdownForm() {
   saveCountdownItems();
   resetCountdownForm();
   renderCountdownList();
+  renderHomeCountdown();
 }
 
 function editCountdown(id) {
@@ -305,15 +310,123 @@ function deleteCountdown(id) {
   if (!item) return;
   if (!confirm(`确定删除倒计时「${item.name || '目标日'}」吗？`)) return;
   countdownItems = countdownItems.filter(it => it.id !== id);
+  if (pinnedCountdownId === id) {
+    pinnedCountdownId = null;
+    savePinnedCountdown();
+  }
   if (countdownEditingId === id) resetCountdownForm();
   saveCountdownItems();
   renderCountdownList();
+  renderHomeCountdown();
   toast('已删除倒计时', 'warning');
+}
+
+/* ── 首页展示：固定一个倒计时，首页实时动态倒计时 ────── */
+function loadPinnedCountdown() {
+  try {
+    const pid = localStorage.getItem(STORAGE_KEY_COUNTDOWN_PINNED);
+    pinnedCountdownId = pid && countdownItems.some(it => it.id === pid) ? pid : null;
+  } catch (e) {
+    pinnedCountdownId = null;
+  }
+}
+
+function savePinnedCountdown() {
+  try {
+    if (pinnedCountdownId) localStorage.setItem(STORAGE_KEY_COUNTDOWN_PINNED, pinnedCountdownId);
+    else localStorage.removeItem(STORAGE_KEY_COUNTDOWN_PINNED);
+  } catch (e) { /* 忽略存储失败 */ }
+}
+
+function getPinnedCountdown() {
+  if (!pinnedCountdownId) return null;
+  return countdownItems.find(it => it.id === pinnedCountdownId) || null;
+}
+
+function togglePinCountdown(id) {
+  const item = countdownItems.find(it => it.id === id);
+  if (!item) return;
+  if (pinnedCountdownId === id) {
+    pinnedCountdownId = null;
+    toast('已取消首页展示', 'info');
+  } else {
+    pinnedCountdownId = id;
+    toast(`「${item.name || '目标日'}」已展示在首页`, 'success');
+  }
+  savePinnedCountdown();
+  renderCountdownList();
+  renderHomeCountdown();
+}
+
+function unpinHomeCountdown() {
+  if (!pinnedCountdownId) return;
+  pinnedCountdownId = null;
+  savePinnedCountdown();
+  renderCountdownList();
+  renderHomeCountdown();
+  toast('已取消首页展示', 'info');
+}
+
+function renderHomeCountdown() {
+  const card = document.getElementById('homeCountdown');
+  if (!card) return;
+  const item = getPinnedCountdown();
+  if (!item) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+  const nameEl = document.getElementById('hcName');
+  const dateEl = document.getElementById('hcDate');
+  if (nameEl) nameEl.textContent = item.name || '目标日';
+  if (dateEl) dateEl.textContent = `${item.date} ${countdownWeekday(item.date)}`;
+  updateHomeCountdownTimer();
+}
+
+// 每秒刷新首页倒计时：天 + 时:分:秒（24 小时制）
+function updateHomeCountdownTimer() {
+  const item = getPinnedCountdown();
+  if (!item) return;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(item.date || '');
+  if (!m) return;
+  // 以目标日结束（次日零点）为终点，与列表“还有 N 天”的日历日口径一致
+  const deadline = new Date(+m[1], +m[2] - 1, +m[3] + 1, 0, 0, 0, 0).getTime();
+  const diff = deadline - Date.now();
+
+  const timerEl = document.getElementById('hcTimer');
+  const statusEl = document.getElementById('hcStatus');
+  const daysEl = document.getElementById('hcDays');
+  const hoursEl = document.getElementById('hcHours');
+  const minutesEl = document.getElementById('hcMinutes');
+  const secondsEl = document.getElementById('hcSeconds');
+
+  if (diff <= 0) {
+    const days = calcCountdownDays(item.date);
+    if (timerEl) timerEl.hidden = true;
+    if (statusEl) statusEl.textContent = days !== null && days < 0 ? `已过 ${-days} 天` : '已结束';
+    return;
+  }
+
+  if (timerEl) timerEl.hidden = false;
+  const totalSec = Math.floor(diff / 1000);
+  const days = Math.floor(totalSec / 86400);
+  const hours = Math.floor((totalSec % 86400) / 3600);
+  const minutes = Math.floor((totalSec % 3600) / 60);
+  const seconds = totalSec % 60;
+  if (daysEl) daysEl.textContent = days;
+  if (hoursEl) hoursEl.textContent = pad2(hours);
+  if (minutesEl) minutesEl.textContent = pad2(minutes);
+  if (secondsEl) secondsEl.textContent = pad2(seconds);
+  if (statusEl) {
+    statusEl.textContent = days === 0 ? '就是今天 🎉 距离这一天结束还有' : '距离目标还有';
+  }
 }
 
 (function initCountdown() {
   loadCountdownItems();
+  loadPinnedCountdown();
   renderCountdownList();
+  renderHomeCountdown();
 
   const nameEl = document.getElementById('countdownNameInput');
   const dateEl = document.getElementById('countdownDateInput');
@@ -347,7 +460,13 @@ function deleteCountdown(id) {
   setInterval(() => {
     if (countdownItems.length) renderCountdownList();
   }, 60 * 1000);
+  // 首页动态倒计时每秒刷新
+  setInterval(() => {
+    if (pinnedCountdownId) updateHomeCountdownTimer();
+  }, 1000);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && countdownItems.length) renderCountdownList();
+    if (document.hidden) return;
+    if (countdownItems.length) renderCountdownList();
+    if (pinnedCountdownId) updateHomeCountdownTimer();
   });
 })();

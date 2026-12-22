@@ -39,6 +39,32 @@
   <!-- ========== 左侧：主内容区 ========== -->
   <div class="main-left">
 
+  <!-- 首页展示倒计时（在倒计时抽屉中固定一个后显示） -->
+  <section class="home-countdown" id="homeCountdown" hidden aria-label="首页倒计时">
+    <div class="hc-head">
+      <div class="hc-title-wrap">
+        <span class="hc-pin">📌</span>
+        <div class="hc-title-text">
+          <div class="hc-name" id="hcName"></div>
+          <div class="hc-date" id="hcDate"></div>
+        </div>
+      </div>
+      <button type="button" class="hc-unpin" onclick="unpinHomeCountdown()" title="取消在首页展示">取消展示 ✕</button>
+    </div>
+    <div class="hc-timer-wrap">
+      <div class="hc-status" id="hcStatus"></div>
+      <div class="hc-timer" id="hcTimer">
+        <div class="hc-seg"><span class="hc-num" id="hcDays">0</span><span class="hc-unit">天</span></div>
+        <span class="hc-sep">:</span>
+        <div class="hc-seg"><span class="hc-num" id="hcHours">00</span><span class="hc-unit">时</span></div>
+        <span class="hc-sep">:</span>
+        <div class="hc-seg"><span class="hc-num" id="hcMinutes">00</span><span class="hc-unit">分</span></div>
+        <span class="hc-sep">:</span>
+        <div class="hc-seg"><span class="hc-num" id="hcSeconds">00</span><span class="hc-unit">秒</span></div>
+      </div>
+    </div>
+  </section>
+
   <!-- 计算方式切换（公共组件，与主题无关） -->
   <section class="calc-mode-bar" id="calcModeBar" aria-label="计算方式切换">
     <div class="calc-tabs" role="tablist" aria-label="计算方式">
