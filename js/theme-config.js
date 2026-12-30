@@ -13,7 +13,7 @@
 window.THEME_CONFIG = {
 
   // 对外发布的默认主题（朋友直接打开文件时看到它）
-  active: 'christmas',
+  active: 'newday',
 
   // 允许通过链接参数访问的主题
   // 例：想只让朋友看到圣诞主题，就改成 ['christmas']
