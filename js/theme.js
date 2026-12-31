@@ -15,21 +15,33 @@
   var ids = Object.keys(themes);
   if (!ids.length) return;
 
+  // 正常主题（非节日）：theme id 为 ''，不加载主题 CSS 与装饰，仅用 styles.css 基础样式
+  var DEFAULT_THEME = {
+    icon: '⏱️',
+    greeting: '认真记录每一分钟工时',
+    footer: '智能工时加班计算器',
+    footerSub: '每一分钟工时，都清清楚楚 ✨'
+  };
+
   var qs = new URLSearchParams(window.location.search);
   var wanted = qs.get('theme');
+  if (wanted === 'default') wanted = '';      // ?theme=default 与 ?theme= 等价，均表示正常主题
   var allowed = cfg.allowed || ids;
-  var id = cfg.active;
+  var id = cfg.active || '';
 
   // 白名单外的主题一律回退到 active —— 朋友改链接也看不到未授权主题
-  if (wanted && allowed.indexOf(wanted) !== -1 && themes[wanted]) id = wanted;
-  if (!themes[id]) id = ids[0];
+  if (wanted !== null && (wanted === '' || (allowed.indexOf(wanted) !== -1 && themes[wanted]))) {
+    id = wanted;
+  }
+  // active 配置了不存在的主题时回退到首个主题
+  if (id && !themes[id]) id = ids[0];
 
-  var theme = themes[id];
+  var theme = id ? themes[id] : null;
   window.ACTIVE_THEME = id;
-  document.documentElement.setAttribute('data-theme', id);
+  document.documentElement.setAttribute('data-theme', id || 'default');
 
-  // 主题 CSS 追加在 styles.css 之后，保证覆盖顺序正确
-  if (theme.css) {
+  // 主题 CSS 追加在 styles.css 之后，保证覆盖顺序正确（正常主题不加载）
+  if (theme && theme.css) {
     var link = document.createElement('link');
     link.rel = 'stylesheet';
     link.id = 'active-theme-css';
@@ -71,7 +83,8 @@
   }
 
   function shareLink(themeId) {
-    return location.href.split('?')[0].split('#')[0] + '?theme=' + encodeURIComponent(themeId);
+    var param = themeId ? encodeURIComponent(themeId) : 'default';
+    return location.href.split('?')[0].split('#')[0] + '?theme=' + param;
   }
 
   /* ── 仅自己可见的预览切换面板 ───────────────────────── */
@@ -130,6 +143,9 @@
                '<button type="button" class="theme-admin-close" aria-label="关闭">✕</button></div>' +
                '<div class="theme-admin-tip">点主题预览，复制下方链接发给朋友。对方只会看到该主题，且没有这个面板。</div>' +
                '<div class="theme-admin-list">';
+    html += '<button type="button" class="theme-admin-item' + (!theme ? ' active' : '') +
+            '" data-id=""><span>⏱️ 正常主题（非节日）</span>' +
+            (!theme ? '<em>当前</em>' : '') + '</button>';
     ids.forEach(function (tid) {
       var t = themes[tid];
       html += '<button type="button" class="theme-admin-item' + (tid === id ? ' active' : '') +
@@ -151,9 +167,9 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    applyText(theme);
+    applyText(theme || DEFAULT_THEME);
     var decorBox = document.getElementById('theme-decor');
-    if (decorBox) decorBox.innerHTML = buildDecor(theme.decor);
+    if (decorBox) decorBox.innerHTML = theme ? buildDecor(theme.decor) : '';
     if (qs.get('admin') === '1') openAdminPanel();
   });
 })();
